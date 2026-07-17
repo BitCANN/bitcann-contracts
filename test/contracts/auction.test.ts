@@ -7,7 +7,7 @@ import artifacts from '../artifacts.js';
 
 describe('Auction', () =>
 {
-	const provider = new MockNetworkProvider();
+	const provider = new MockNetworkProvider({ updateUtxoSet: false });
 	const registryContract = new Contract(BitCANNArtifacts.Registry, [ reversedNameTokenCategory ], { provider });
 	const auctionContract = new Contract(BitCANNArtifacts.Auction, [], { provider });
 	const testContract = new Contract(artifacts, [], { provider });
@@ -102,7 +102,7 @@ describe('Auction', () =>
 	it('should fail with invalid number of inputs', async () =>
 	{
 		// Construct the transaction using the TransactionBuilder
-		transaction = new TransactionBuilder({ provider })
+		transaction = new TransactionBuilder({ provider, allowImplicitFungibleTokenBurn: true })
 			.addInput(threadNFTUTXO, registryContract.unlock.call())
 			.addInput(authorizedContractUTXO, auctionContract.unlock.call(nameBin))
 			.addInput(registrationCounterUTXO, registryContract.unlock.call())
@@ -158,7 +158,7 @@ describe('Auction', () =>
 	it('should fail with invalid number of outputs', async () =>
 	{
 		// Construct the transaction using the TransactionBuilder
-		transaction = new TransactionBuilder({ provider })
+		transaction = new TransactionBuilder({ provider, allowImplicitFungibleTokenBurn: true })
 			.addInput(threadNFTUTXO, registryContract.unlock.call())
 			.addInput(authorizedContractUTXO, auctionContract.unlock.call(nameBin))
 			.addInput(registrationCounterUTXO, registryContract.unlock.call())
@@ -221,7 +221,7 @@ describe('Auction', () =>
 	it('should fail when contract is not used at input index 1', async () =>
 	{
 		// Construct the transaction using the TransactionBuilder with contract at input 0 instead of 1
-		transaction = new TransactionBuilder({ provider })
+		transaction = new TransactionBuilder({ provider, allowImplicitFungibleTokenBurn: true })
 			.addInput(authorizedContractUTXO, auctionContract.unlock.call(nameBin))
 			.addInput(threadNFTUTXO, registryContract.unlock.call())
 			.addInput(registrationCounterUTXO, registryContract.unlock.call())
@@ -276,7 +276,7 @@ describe('Auction', () =>
 	it('should fail when attaching a token to the auction output', async () =>
 	{
 		// Construct the transaction using the TransactionBuilder
-		transaction = new TransactionBuilder({ provider })
+		transaction = new TransactionBuilder({ provider, allowImplicitFungibleTokenBurn: true })
 			.addInput(threadNFTUTXO, registryContract.unlock.call())
 			.addInput(authorizedContractUTXO, auctionContract.unlock.call(nameBin))
 			.addInput(registrationCounterUTXO, registryContract.unlock.call())
@@ -341,7 +341,7 @@ describe('Auction', () =>
 		provider.addUtxo(testContract.address, registrationCounterUTXO);
 
 		// Construct the transaction using the TransactionBuilder
-		transaction = new TransactionBuilder({ provider })
+		transaction = new TransactionBuilder({ provider, allowImplicitFungibleTokenBurn: true })
 			.addInput(threadNFTUTXO, registryContract.unlock.call())
 			.addInput(authorizedContractUTXO, auctionContract.unlock.call(nameBin))
 			.addInput(registrationCounterUTXO, testContract.unlock.call())
@@ -397,7 +397,7 @@ describe('Auction', () =>
 	{
 
 		// Construct the transaction using the TransactionBuilder
-		transaction = new TransactionBuilder({ provider })
+		transaction = new TransactionBuilder({ provider, allowImplicitFungibleTokenBurn: true })
 			.addInput(threadNFTUTXO, registryContract.unlock.call())
 			.addInput(authorizedContractUTXO, auctionContract.unlock.call(nameBin))
 			.addInput(registrationCounterUTXO, registryContract.unlock.call())
@@ -452,7 +452,7 @@ describe('Auction', () =>
 	it('should fail when using a non registry contract in output 3', async () =>
 	{
 		// Construct the transaction using the TransactionBuilder
-		transaction = new TransactionBuilder({ provider })
+		transaction = new TransactionBuilder({ provider, allowImplicitFungibleTokenBurn: true })
 			.addInput(threadNFTUTXO, registryContract.unlock.call())
 			.addInput(authorizedContractUTXO, auctionContract.unlock.call(nameBin))
 			.addInput(registrationCounterUTXO, registryContract.unlock.call())
@@ -509,7 +509,7 @@ describe('Auction', () =>
 		const customRegistrationIdCommitment = padVmNumber(BigInt(currentRegistrationId) + 2n, 8);
 
 		// Construct the transaction using the TransactionBuilder
-		transaction = new TransactionBuilder({ provider })
+		transaction = new TransactionBuilder({ provider, allowImplicitFungibleTokenBurn: true })
 			.addInput(threadNFTUTXO, registryContract.unlock.call())
 			.addInput(authorizedContractUTXO, auctionContract.unlock.call(nameBin))
 			.addInput(registrationCounterUTXO, registryContract.unlock.call())
@@ -564,7 +564,7 @@ describe('Auction', () =>
 	it('should fail due to incorrect new registration tokenAmount deducted from counterNFT', async () =>
 	{
 		// Construct the transaction using the TransactionBuilder
-		transaction = new TransactionBuilder({ provider })
+		transaction = new TransactionBuilder({ provider, allowImplicitFungibleTokenBurn: true })
 			.addInput(threadNFTUTXO, registryContract.unlock.call())
 			.addInput(authorizedContractUTXO, auctionContract.unlock.call(nameBin))
 			.addInput(registrationCounterUTXO, registryContract.unlock.call())
@@ -619,7 +619,7 @@ describe('Auction', () =>
 	it('should fail due to incorrect token amount in auctionNFT', async () =>
 	{
 		// Construct the transaction using the TransactionBuilder
-		transaction = new TransactionBuilder({ provider })
+		transaction = new TransactionBuilder({ provider, allowImplicitFungibleTokenBurn: true })
 			.addInput(threadNFTUTXO, registryContract.unlock.call())
 			.addInput(authorizedContractUTXO, auctionContract.unlock.call(nameBin))
 			.addInput(registrationCounterUTXO, registryContract.unlock.call())
@@ -674,7 +674,7 @@ describe('Auction', () =>
 	it('should fail due to invalid auction amount, value less than minimum', async () =>
 	{
 		// Construct the transaction using the TransactionBuilder
-		transaction = new TransactionBuilder({ provider })
+		transaction = new TransactionBuilder({ provider, allowImplicitFungibleTokenBurn: true })
 			.addInput(threadNFTUTXO, registryContract.unlock.call())
 			.addInput(authorizedContractUTXO, auctionContract.unlock.call(nameBin))
 			.addInput(registrationCounterUTXO, registryContract.unlock.call())
@@ -729,7 +729,7 @@ describe('Auction', () =>
 	it('should pass due to correct auction amount, value greater than minimum ', async () =>
 	{
 		// Construct the transaction using the TransactionBuilder
-		transaction = new TransactionBuilder({ provider })
+		transaction = new TransactionBuilder({ provider, allowImplicitFungibleTokenBurn: true })
 			.addInput(threadNFTUTXO, registryContract.unlock.call())
 			.addInput(authorizedContractUTXO, auctionContract.unlock.call(nameBin))
 			.addInput(registrationCounterUTXO, registryContract.unlock.call())
@@ -774,14 +774,12 @@ describe('Auction', () =>
 					},
 				},
 			})
-			.addOutput({
+			.addBchChangeOutputIfNeeded({
 				to: aliceAddress,
-				amount: userUTXO.satoshis,
+				feeRate: 1,
 			});
 
-		const transactionSize = transaction.build().length;
-		const changeAmount = userUTXO.satoshis - (auctionAmount + BigInt(transactionSize));
-		transaction.outputs[transaction.outputs.length - 1].amount = changeAmount;
+		const changeAmount = transaction.outputs[transaction.outputs.length - 1].amount;
 
 		const txPromise = await transaction.send();
 		// @ts-ignore
@@ -815,7 +813,7 @@ describe('Auction', () =>
 		const currentAuctionAmount = getAuctionPrice(customRegistrationId, BigInt(mockOptions.minStartingBid));
 
 		// Construct the transaction using the TransactionBuilder
-		transaction = new TransactionBuilder({ provider })
+		transaction = new TransactionBuilder({ provider, allowImplicitFungibleTokenBurn: true })
 			.addInput(threadNFTUTXO, registryContract.unlock.call())
 			.addInput(authorizedContractUTXO, auctionContract.unlock.call(nameBin))
 			.addInput(tempRegistrationCounterUTXO, registryContract.unlock.call())
@@ -860,14 +858,12 @@ describe('Auction', () =>
 					},
 				},
 			})
-			.addOutput({
+			.addBchChangeOutputIfNeeded({
 				to: aliceAddress,
-				amount: userUTXO.satoshis,
+				feeRate: 1,
 			});
 
-		const transactionSize = transaction.build().length;
-		const changeAmount = userUTXO.satoshis - (currentAuctionAmount + BigInt(transactionSize));
-		transaction.outputs[transaction.outputs.length - 1].amount = changeAmount;
+		const changeAmount = transaction.outputs[transaction.outputs.length - 1].amount;
 
 		const txPromise = await transaction.send();
 		// @ts-ignore
@@ -901,7 +897,7 @@ describe('Auction', () =>
 		const currentAuctionAmount = getAuctionPrice(customRegistrationId + 1n, BigInt(mockOptions.minStartingBid));
 
 		// Construct the transaction using the TransactionBuilder
-		transaction = new TransactionBuilder({ provider })
+		transaction = new TransactionBuilder({ provider, allowImplicitFungibleTokenBurn: true })
 			.addInput(threadNFTUTXO, registryContract.unlock.call())
 			.addInput(authorizedContractUTXO, auctionContract.unlock.call(nameBin))
 			.addInput(tempRegistrationCounterUTXO, registryContract.unlock.call())
@@ -946,14 +942,12 @@ describe('Auction', () =>
 					},
 				},
 			})
-			.addOutput({
+			.addBchChangeOutputIfNeeded({
 				to: aliceAddress,
-				amount: userUTXO.satoshis,
+				feeRate: 1,
 			});
 
-		const transactionSize = transaction.build().length;
-		const changeAmount = userUTXO.satoshis - (currentAuctionAmount + BigInt(transactionSize));
-		transaction.outputs[transaction.outputs.length - 1].amount = changeAmount;
+		const changeAmount = transaction.outputs[transaction.outputs.length - 1].amount;
 
 		const txPromise = await transaction.send();
 		// @ts-ignore
@@ -989,7 +983,7 @@ describe('Auction', () =>
 		try
 		{
 		// Construct the transaction using the TransactionBuilder
-			transaction = new TransactionBuilder({ provider })
+			transaction = new TransactionBuilder({ provider, allowImplicitFungibleTokenBurn: true })
 				.addInput(threadNFTUTXO, registryContract.unlock.call())
 				.addInput(authorizedContractUTXO, auctionContract.unlock.call(nameBin))
 				.addInput(tempRegistrationCounterUTXO, registryContract.unlock.call())
@@ -1034,9 +1028,9 @@ describe('Auction', () =>
 						},
 					},
 				})
-				.addOutput({
+				.addBchChangeOutputIfNeeded({
 					to: aliceAddress,
-					amount: userUTXO.satoshis,
+					feeRate: 1,
 				});
 
 		}
@@ -1049,7 +1043,7 @@ describe('Auction', () =>
 	it('should fail due to non p2pkh user input', async () =>
 	{
 		// Construct the transaction using the TransactionBuilder
-		transaction = new TransactionBuilder({ provider })
+		transaction = new TransactionBuilder({ provider, allowImplicitFungibleTokenBurn: true })
 			.addInput(threadNFTUTXO, registryContract.unlock.call())
 			.addInput(authorizedContractUTXO, auctionContract.unlock.call(nameBin))
 			.addInput(registrationCounterUTXO, registryContract.unlock.call())
@@ -1108,7 +1102,7 @@ describe('Auction', () =>
 		const differentNameBin = hexToBin(differentNameHex);
 
 		// Construct the transaction using the TransactionBuilder
-		transaction = new TransactionBuilder({ provider })
+		transaction = new TransactionBuilder({ provider, allowImplicitFungibleTokenBurn: true })
 			.addInput(threadNFTUTXO, registryContract.unlock.call())
 			.addInput(authorizedContractUTXO, auctionContract.unlock.call(differentNameBin))
 			.addInput(registrationCounterUTXO, registryContract.unlock.call())
@@ -1167,7 +1161,7 @@ describe('Auction', () =>
 		const longNameBin = hexToBin(longNameHex);
 
 		// Construct the transaction using the TransactionBuilder
-		transaction = new TransactionBuilder({ provider })
+		transaction = new TransactionBuilder({ provider, allowImplicitFungibleTokenBurn: true })
 			.addInput(threadNFTUTXO, registryContract.unlock.call())
 			.addInput(authorizedContractUTXO, auctionContract.unlock.call(longNameBin))
 			.addInput(registrationCounterUTXO, registryContract.unlock.call())
@@ -1237,7 +1231,7 @@ describe('Auction', () =>
 		provider.addUtxo(registryContract.address, differentRegistrationCounterUTXO);
 
 		// Construct the transaction using the TransactionBuilder
-		transaction = new TransactionBuilder({ provider })
+		transaction = new TransactionBuilder({ provider, allowImplicitFungibleTokenBurn: true })
 			.addInput(threadNFTUTXO, registryContract.unlock.call())
 			.addInput(authorizedContractUTXO, auctionContract.unlock.call(nameBin))
 			.addInput(differentRegistrationCounterUTXO, registryContract.unlock.call())
@@ -1307,7 +1301,7 @@ describe('Auction', () =>
 		provider.addUtxo(registryContract.address, differentRegistrationCounterUTXO);
 
 		// Construct the transaction using the TransactionBuilder
-		transaction = new TransactionBuilder({ provider })
+		transaction = new TransactionBuilder({ provider, allowImplicitFungibleTokenBurn: true })
 			.addInput(threadNFTUTXO, registryContract.unlock.call())
 			.addInput(authorizedContractUTXO, auctionContract.unlock.call(nameBin))
 			.addInput(differentRegistrationCounterUTXO, registryContract.unlock.call())
@@ -1377,7 +1371,7 @@ describe('Auction', () =>
 		provider.addUtxo(registryContract.address, differentRegistrationCounterUTXO);
 
 		// Construct the transaction using the TransactionBuilder
-		transaction = new TransactionBuilder({ provider })
+		transaction = new TransactionBuilder({ provider, allowImplicitFungibleTokenBurn: true })
 			.addInput(threadNFTUTXO, registryContract.unlock.call())
 			.addInput(authorizedContractUTXO, auctionContract.unlock.call(nameBin))
 			.addInput(differentRegistrationCounterUTXO, registryContract.unlock.call())
@@ -1432,7 +1426,7 @@ describe('Auction', () =>
 	it('should fail due to invalid capability in token category of auction nft', async () =>
 	{
 		// Construct the transaction using the TransactionBuilder
-		transaction = new TransactionBuilder({ provider })
+		transaction = new TransactionBuilder({ provider, allowImplicitFungibleTokenBurn: true })
 			.addInput(threadNFTUTXO, registryContract.unlock.call())
 			.addInput(authorizedContractUTXO, auctionContract.unlock.call(nameBin))
 			.addInput(registrationCounterUTXO, registryContract.unlock.call())
@@ -1487,7 +1481,7 @@ describe('Auction', () =>
 	it('should fail due to token attached to change output', async () =>
 	{
 		// Construct the transaction using the TransactionBuilder
-		transaction = new TransactionBuilder({ provider })
+		transaction = new TransactionBuilder({ provider, allowImplicitFungibleTokenBurn: true })
 			.addInput(threadNFTUTXO, registryContract.unlock.call())
 			.addInput(authorizedContractUTXO, auctionContract.unlock.call(nameBin))
 			.addInput(registrationCounterUTXO, registryContract.unlock.call())
@@ -1553,7 +1547,7 @@ describe('Auction', () =>
 	it('should pass without change output', async () =>
 	{
 		// Construct the transaction using the TransactionBuilder
-		transaction = new TransactionBuilder({ provider })
+		transaction = new TransactionBuilder({ provider, allowImplicitFungibleTokenBurn: true })
 			.addInput(threadNFTUTXO, registryContract.unlock.call())
 			.addInput(authorizedContractUTXO, auctionContract.unlock.call(nameBin))
 			.addInput(registrationCounterUTXO, registryContract.unlock.call())
@@ -1608,7 +1602,7 @@ describe('Auction', () =>
 	it('should pass auction without fail', async () =>
 	{
 		// Construct the transaction using the TransactionBuilder
-		transaction = new TransactionBuilder({ provider })
+		transaction = new TransactionBuilder({ provider, allowImplicitFungibleTokenBurn: true })
 			.addInput(threadNFTUTXO, registryContract.unlock.call())
 			.addInput(authorizedContractUTXO, auctionContract.unlock.call(nameBin))
 			.addInput(registrationCounterUTXO, registryContract.unlock.call())
@@ -1653,14 +1647,12 @@ describe('Auction', () =>
 					},
 				},
 			})
-			.addOutput({
+			.addBchChangeOutputIfNeeded({
 				to: aliceAddress,
-				amount: userUTXO.satoshis,
+				feeRate: 1,
 			});
 
-		const transactionSize = transaction.build().length;
-		const changeAmount = userUTXO.satoshis - (auctionAmount + BigInt(transactionSize));
-		transaction.outputs[transaction.outputs.length - 1].amount = changeAmount;
+		const changeAmount = transaction.outputs[transaction.outputs.length - 1].amount;
 
 		const txPromise = await transaction.send();
 		// @ts-ignore

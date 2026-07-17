@@ -7,7 +7,7 @@ import artifacts from '../artifacts.js';
 
 describe('NameEnforcer', () =>
 {
-	const provider = new MockNetworkProvider();
+	const provider = new MockNetworkProvider({ updateUtxoSet: false });
 	const registryContract = new Contract(BitCANNArtifacts.Registry, [ reversedNameTokenCategory ], { provider });
 	const nameEnforcerContract = new Contract(BitCANNArtifacts.NameEnforcer, [], { provider });
 	const testContract = new Contract(artifacts, [], { provider });
@@ -88,7 +88,7 @@ describe('NameEnforcer', () =>
 	it('should fail with invalid number of inputs', async () =>
 	{
 		// Construct the transaction using the TransactionBuilder with 4 inputs instead of 3
-		transaction = new TransactionBuilder({ provider })
+		transaction = new TransactionBuilder({ provider, allowImplicitFungibleTokenBurn: true })
 			.addInput(threadNFTUTXO, registryContract.unlock.call())
 			.addInput(authorizedContractUTXO, nameEnforcerContract.unlock.call(1n))
 			.addInput(invalidAuctionNFTUTXO, registryContract.unlock.call())
@@ -109,9 +109,9 @@ describe('NameEnforcer', () =>
 				to: nameEnforcerContract.tokenAddress,
 				amount: authorizedContractUTXO.satoshis,
 			})
-			.addOutput({
+			.addBchChangeOutputIfNeeded({
 				to: aliceAddress,
-				amount: invalidAuctionNFTUTXO.satoshis,
+				feeRate: 1,
 			});
 
 		const txPromise = transaction.send();
@@ -123,7 +123,7 @@ describe('NameEnforcer', () =>
 	it('should fail with invalid number of outputs', async () =>
 	{
 		// Construct the transaction using the TransactionBuilder with 4 outputs instead of 3
-		transaction = new TransactionBuilder({ provider })
+		transaction = new TransactionBuilder({ provider, allowImplicitFungibleTokenBurn: true })
 			.addInput(threadNFTUTXO, registryContract.unlock.call())
 			.addInput(authorizedContractUTXO, nameEnforcerContract.unlock.call(5n))
 			.addInput(invalidAuctionNFTUTXO, registryContract.unlock.call())
@@ -145,7 +145,7 @@ describe('NameEnforcer', () =>
 			})
 			.addOutput({
 				to: aliceAddress,
-				amount: invalidAuctionNFTUTXO.satoshis,
+				amount: invalidAuctionNFTUTXO.satoshis - 2000n,
 			})
 			.addOutput({
 				to: aliceAddress,
@@ -161,7 +161,7 @@ describe('NameEnforcer', () =>
 	it('should fail when contract is not used at input index 1', async () =>
 	{
 		// Construct the transaction using the TransactionBuilder with contract at input 0 instead of 1
-		transaction = new TransactionBuilder({ provider })
+		transaction = new TransactionBuilder({ provider, allowImplicitFungibleTokenBurn: true })
 			.addInput(authorizedContractUTXO, nameEnforcerContract.unlock.call(1n))
 			.addInput(threadNFTUTXO, registryContract.unlock.call())
 			.addInput(invalidAuctionNFTUTXO, registryContract.unlock.call())
@@ -181,9 +181,9 @@ describe('NameEnforcer', () =>
 					},
 				},
 			})
-			.addOutput({
+			.addBchChangeOutputIfNeeded({
 				to: aliceAddress,
-				amount: invalidAuctionNFTUTXO.satoshis,
+				feeRate: 1,
 			});
 
 		const txPromise = transaction.send();
@@ -197,7 +197,7 @@ describe('NameEnforcer', () =>
 		provider.addUtxo(testContract.address, invalidAuctionNFTUTXO);
 
 		// Construct the transaction using the TransactionBuilder
-		transaction = new TransactionBuilder({ provider })
+		transaction = new TransactionBuilder({ provider, allowImplicitFungibleTokenBurn: true })
 			.addInput(threadNFTUTXO, registryContract.unlock.call())
 			.addInput(authorizedContractUTXO, nameEnforcerContract.unlock.call(5n))
 			.addInput(invalidAuctionNFTUTXO, testContract.unlock.call())
@@ -217,9 +217,9 @@ describe('NameEnforcer', () =>
 				to: nameEnforcerContract.tokenAddress,
 				amount: authorizedContractUTXO.satoshis,
 			})
-			.addOutput({
+			.addBchChangeOutputIfNeeded({
 				to: aliceAddress,
-				amount: invalidAuctionNFTUTXO.satoshis,
+				feeRate: 1,
 			});
 
 		const txPromise = transaction.send();
@@ -246,7 +246,7 @@ describe('NameEnforcer', () =>
 		provider.addUtxo(registryContract.address, customInvalidAuctionNFTUTXO);
 
 		// Construct the transaction using the TransactionBuilder
-		transaction = new TransactionBuilder({ provider })
+		transaction = new TransactionBuilder({ provider, allowImplicitFungibleTokenBurn: true })
 			.addInput(threadNFTUTXO, registryContract.unlock.call())
 			.addInput(authorizedContractUTXO, nameEnforcerContract.unlock.call(1n))
 			.addInput(customInvalidAuctionNFTUTXO, registryContract.unlock.call())
@@ -266,9 +266,9 @@ describe('NameEnforcer', () =>
 				to: nameEnforcerContract.tokenAddress,
 				amount: authorizedContractUTXO.satoshis,
 			})
-			.addOutput({
+			.addBchChangeOutputIfNeeded({
 				to: aliceAddress,
-				amount: customInvalidAuctionNFTUTXO.satoshis,
+				feeRate: 1,
 			});
 
 		const txPromise = transaction.send();
@@ -295,7 +295,7 @@ describe('NameEnforcer', () =>
 		provider.addUtxo(registryContract.address, customInvalidAuctionNFTUTXO);
 
 		// Construct the transaction using the TransactionBuilder
-		transaction = new TransactionBuilder({ provider })
+		transaction = new TransactionBuilder({ provider, allowImplicitFungibleTokenBurn: true })
 			.addInput(threadNFTUTXO, registryContract.unlock.call())
 			.addInput(authorizedContractUTXO, nameEnforcerContract.unlock.call(5n))
 			.addInput(customInvalidAuctionNFTUTXO, registryContract.unlock.call())
@@ -315,9 +315,9 @@ describe('NameEnforcer', () =>
 				to: nameEnforcerContract.tokenAddress,
 				amount: authorizedContractUTXO.satoshis,
 			})
-			.addOutput({
+			.addBchChangeOutputIfNeeded({
 				to: aliceAddress,
-				amount: customInvalidAuctionNFTUTXO.satoshis,
+				feeRate: 1,
 			});
 
 		const txPromise = transaction.send();
@@ -348,7 +348,7 @@ describe('NameEnforcer', () =>
 
 		// Construct the transaction using the TransactionBuilder
 		// Character at position 5 is '-'
-		transaction = new TransactionBuilder({ provider })
+		transaction = new TransactionBuilder({ provider, allowImplicitFungibleTokenBurn: true })
 			.addInput(threadNFTUTXO, registryContract.unlock.call())
 			.addInput(authorizedContractUTXO, nameEnforcerContract.unlock.call(5n))
 			.addInput(hyphenAuctionNFTUTXO, registryContract.unlock.call())
@@ -368,9 +368,9 @@ describe('NameEnforcer', () =>
 				to: nameEnforcerContract.tokenAddress,
 				amount: authorizedContractUTXO.satoshis,
 			})
-			.addOutput({
+			.addBchChangeOutputIfNeeded({
 				to: aliceAddress,
-				amount: hyphenAuctionNFTUTXO.satoshis,
+				feeRate: 1,
 			});
 
 		const txPromise = transaction.send();
@@ -401,7 +401,7 @@ describe('NameEnforcer', () =>
 
 		// Construct the transaction using the TransactionBuilder
 		// Character at position 1 is 'e'
-		transaction = new TransactionBuilder({ provider })
+		transaction = new TransactionBuilder({ provider, allowImplicitFungibleTokenBurn: true })
 			.addInput(threadNFTUTXO, registryContract.unlock.call())
 			.addInput(authorizedContractUTXO, nameEnforcerContract.unlock.call(1n))
 			.addInput(lowercaseAuctionNFTUTXO, registryContract.unlock.call())
@@ -421,9 +421,9 @@ describe('NameEnforcer', () =>
 				to: nameEnforcerContract.tokenAddress,
 				amount: authorizedContractUTXO.satoshis,
 			})
-			.addOutput({
+			.addBchChangeOutputIfNeeded({
 				to: aliceAddress,
-				amount: lowercaseAuctionNFTUTXO.satoshis,
+				feeRate: 1,
 			});
 
 		const txPromise = transaction.send();
@@ -454,7 +454,7 @@ describe('NameEnforcer', () =>
 
 		// Construct the transaction using the TransactionBuilder
 		// Character at position 1 is 'T'
-		transaction = new TransactionBuilder({ provider })
+		transaction = new TransactionBuilder({ provider, allowImplicitFungibleTokenBurn: true })
 			.addInput(threadNFTUTXO, registryContract.unlock.call())
 			.addInput(authorizedContractUTXO, nameEnforcerContract.unlock.call(1n))
 			.addInput(uppercaseAuctionNFTUTXO, registryContract.unlock.call())
@@ -474,9 +474,9 @@ describe('NameEnforcer', () =>
 				to: nameEnforcerContract.tokenAddress,
 				amount: authorizedContractUTXO.satoshis,
 			})
-			.addOutput({
+			.addBchChangeOutputIfNeeded({
 				to: aliceAddress,
-				amount: uppercaseAuctionNFTUTXO.satoshis,
+				feeRate: 1,
 			});
 
 		const txPromise = transaction.send();
@@ -507,7 +507,7 @@ describe('NameEnforcer', () =>
 
 		// Construct the transaction using the TransactionBuilder
 		// Character at position 5 is '1'
-		transaction = new TransactionBuilder({ provider })
+		transaction = new TransactionBuilder({ provider, allowImplicitFungibleTokenBurn: true })
 			.addInput(threadNFTUTXO, registryContract.unlock.call())
 			.addInput(authorizedContractUTXO, nameEnforcerContract.unlock.call(5n))
 			.addInput(digitAuctionNFTUTXO, registryContract.unlock.call())
@@ -527,9 +527,9 @@ describe('NameEnforcer', () =>
 				to: nameEnforcerContract.tokenAddress,
 				amount: authorizedContractUTXO.satoshis,
 			})
-			.addOutput({
+			.addBchChangeOutputIfNeeded({
 				to: aliceAddress,
-				amount: digitAuctionNFTUTXO.satoshis,
+				feeRate: 1,
 			});
 
 		const txPromise = transaction.send();
@@ -541,7 +541,7 @@ describe('NameEnforcer', () =>
 	it('should fail due to token amount mismatch', async () =>
 	{
 		// Construct the transaction using the TransactionBuilder
-		transaction = new TransactionBuilder({ provider })
+		transaction = new TransactionBuilder({ provider, allowImplicitFungibleTokenBurn: true })
 			.addInput(threadNFTUTXO, registryContract.unlock.call())
 			.addInput(authorizedContractUTXO, nameEnforcerContract.unlock.call(5n))
 			.addInput(invalidAuctionNFTUTXO, registryContract.unlock.call())
@@ -561,9 +561,9 @@ describe('NameEnforcer', () =>
 				to: nameEnforcerContract.tokenAddress,
 				amount: authorizedContractUTXO.satoshis,
 			})
-			.addOutput({
+			.addBchChangeOutputIfNeeded({
 				to: aliceAddress,
-				amount: invalidAuctionNFTUTXO.satoshis,
+				feeRate: 1,
 			});
 
 		const txPromise = transaction.send();
@@ -575,7 +575,7 @@ describe('NameEnforcer', () =>
 	it('should fail due to reward not being pure BCH', async () =>
 	{
 		// Construct the transaction using the TransactionBuilder
-		transaction = new TransactionBuilder({ provider })
+		transaction = new TransactionBuilder({ provider, allowImplicitFungibleTokenBurn: true })
 			.addInput(threadNFTUTXO, registryContract.unlock.call())
 			.addInput(authorizedContractUTXO, nameEnforcerContract.unlock.call(5n))
 			.addInput(invalidAuctionNFTUTXO, registryContract.unlock.call())
@@ -597,7 +597,7 @@ describe('NameEnforcer', () =>
 			})
 			.addOutput({
 				to: aliceTokenAddress,
-				amount: invalidAuctionNFTUTXO.satoshis,
+				amount: invalidAuctionNFTUTXO.satoshis - 2000n,
 				token: {
 					category: nameTokenCategory,
 					amount: BigInt(0),
@@ -635,7 +635,7 @@ describe('NameEnforcer', () =>
 		provider.addUtxo(registryContract.address, specialCharAuctionNFTUTXO);
 
 		// Construct the transaction using the TransactionBuilder
-		transaction = new TransactionBuilder({ provider })
+		transaction = new TransactionBuilder({ provider, allowImplicitFungibleTokenBurn: true })
 			.addInput(threadNFTUTXO, registryContract.unlock.call())
 			.addInput(authorizedContractUTXO, nameEnforcerContract.unlock.call(5n))
 			.addInput(specialCharAuctionNFTUTXO, registryContract.unlock.call())
@@ -655,9 +655,9 @@ describe('NameEnforcer', () =>
 				to: nameEnforcerContract.tokenAddress,
 				amount: authorizedContractUTXO.satoshis,
 			})
-			.addOutput({
+			.addBchChangeOutputIfNeeded({
 				to: aliceAddress,
-				amount: specialCharAuctionNFTUTXO.satoshis,
+				feeRate: 1,
 			});
 
 		const txPromise = await transaction.send();
@@ -684,7 +684,7 @@ describe('NameEnforcer', () =>
 		provider.addUtxo(registryContract.address, spaceCharAuctionNFTUTXO);
 
 		// Construct the transaction using the TransactionBuilder
-		transaction = new TransactionBuilder({ provider })
+		transaction = new TransactionBuilder({ provider, allowImplicitFungibleTokenBurn: true })
 			.addInput(threadNFTUTXO, registryContract.unlock.call())
 			.addInput(authorizedContractUTXO, nameEnforcerContract.unlock.call(5n))
 			.addInput(spaceCharAuctionNFTUTXO, registryContract.unlock.call())
@@ -704,9 +704,9 @@ describe('NameEnforcer', () =>
 				to: nameEnforcerContract.tokenAddress,
 				amount: authorizedContractUTXO.satoshis,
 			})
-			.addOutput({
+			.addBchChangeOutputIfNeeded({
 				to: aliceAddress,
-				amount: spaceCharAuctionNFTUTXO.satoshis,
+				feeRate: 1,
 			});
 
 		const txPromise = await transaction.send();
@@ -737,7 +737,7 @@ describe('NameEnforcer', () =>
 		provider.addUtxo(registryContract.address, validLetterAuctionNFTUTXO);
 
 		// Try to enforce a valid character (should fail)
-		transaction = new TransactionBuilder({ provider })
+		transaction = new TransactionBuilder({ provider, allowImplicitFungibleTokenBurn: true })
 			.addInput(threadNFTUTXO, registryContract.unlock.call())
 			.addInput(authorizedContractUTXO, nameEnforcerContract.unlock.call(1n))
 			.addInput(validLetterAuctionNFTUTXO, registryContract.unlock.call())
@@ -757,9 +757,9 @@ describe('NameEnforcer', () =>
 				to: nameEnforcerContract.tokenAddress,
 				amount: authorizedContractUTXO.satoshis,
 			})
-			.addOutput({
+			.addBchChangeOutputIfNeeded({
 				to: aliceAddress,
-				amount: validLetterAuctionNFTUTXO.satoshis,
+				feeRate: 1,
 			});
 
 		const txPromise = transaction.send();
@@ -787,7 +787,7 @@ describe('NameEnforcer', () =>
 		provider.addUtxo(registryContract.address, validMixedAuctionNFTUTXO);
 
 		// Try to enforce a valid character (should fail)
-		transaction = new TransactionBuilder({ provider })
+		transaction = new TransactionBuilder({ provider, allowImplicitFungibleTokenBurn: true })
 			.addInput(threadNFTUTXO, registryContract.unlock.call())
 			.addInput(authorizedContractUTXO, nameEnforcerContract.unlock.call(1n))
 			.addInput(validMixedAuctionNFTUTXO, registryContract.unlock.call())
@@ -807,9 +807,9 @@ describe('NameEnforcer', () =>
 				to: nameEnforcerContract.tokenAddress,
 				amount: authorizedContractUTXO.satoshis,
 			})
-			.addOutput({
+			.addBchChangeOutputIfNeeded({
 				to: aliceAddress,
-				amount: validMixedAuctionNFTUTXO.satoshis,
+				feeRate: 1,
 			});
 
 		const txPromise = transaction.send();
@@ -837,7 +837,7 @@ describe('NameEnforcer', () =>
 		provider.addUtxo(registryContract.address, validHyphenAuctionNFTUTXO);
 
 		// Try to enforce a valid character (should fail)
-		transaction = new TransactionBuilder({ provider })
+		transaction = new TransactionBuilder({ provider, allowImplicitFungibleTokenBurn: true })
 			.addInput(threadNFTUTXO, registryContract.unlock.call())
 			.addInput(authorizedContractUTXO, nameEnforcerContract.unlock.call(1n))
 			.addInput(validHyphenAuctionNFTUTXO, registryContract.unlock.call())
@@ -857,9 +857,9 @@ describe('NameEnforcer', () =>
 				to: nameEnforcerContract.tokenAddress,
 				amount: authorizedContractUTXO.satoshis,
 			})
-			.addOutput({
+			.addBchChangeOutputIfNeeded({
 				to: aliceAddress,
-				amount: validHyphenAuctionNFTUTXO.satoshis,
+				feeRate: 1,
 			});
 
 		const txPromise = transaction.send();
@@ -888,7 +888,7 @@ describe('NameEnforcer', () =>
 		provider.addUtxo(registryContract.address, atSymbolAuctionNFTUTXO);
 
 		// Enforce the invalid character (should pass)
-		transaction = new TransactionBuilder({ provider })
+		transaction = new TransactionBuilder({ provider, allowImplicitFungibleTokenBurn: true })
 			.addInput(threadNFTUTXO, registryContract.unlock.call())
 			.addInput(authorizedContractUTXO, nameEnforcerContract.unlock.call(5n))
 			.addInput(atSymbolAuctionNFTUTXO, registryContract.unlock.call())
@@ -908,9 +908,9 @@ describe('NameEnforcer', () =>
 				to: nameEnforcerContract.tokenAddress,
 				amount: authorizedContractUTXO.satoshis,
 			})
-			.addOutput({
+			.addBchChangeOutputIfNeeded({
 				to: aliceAddress,
-				amount: atSymbolAuctionNFTUTXO.satoshis,
+				feeRate: 1,
 			});
 
 		const txPromise = await transaction.send();
@@ -940,7 +940,7 @@ describe('NameEnforcer', () =>
 		provider.addUtxo(registryContract.address, underscoreAuctionNFTUTXO);
 
 		// Enforce the invalid character (should pass)
-		transaction = new TransactionBuilder({ provider })
+		transaction = new TransactionBuilder({ provider, allowImplicitFungibleTokenBurn: true })
 			.addInput(threadNFTUTXO, registryContract.unlock.call())
 			.addInput(authorizedContractUTXO, nameEnforcerContract.unlock.call(5n))
 			.addInput(underscoreAuctionNFTUTXO, registryContract.unlock.call())
@@ -960,9 +960,9 @@ describe('NameEnforcer', () =>
 				to: nameEnforcerContract.tokenAddress,
 				amount: authorizedContractUTXO.satoshis,
 			})
-			.addOutput({
+			.addBchChangeOutputIfNeeded({
 				to: aliceAddress,
-				amount: underscoreAuctionNFTUTXO.satoshis,
+				feeRate: 1,
 			});
 
 		const txPromise = await transaction.send();
@@ -992,7 +992,7 @@ describe('NameEnforcer', () =>
 		provider.addUtxo(registryContract.address, periodAuctionNFTUTXO);
 
 		// Enforce the invalid character (should pass)
-		transaction = new TransactionBuilder({ provider })
+		transaction = new TransactionBuilder({ provider, allowImplicitFungibleTokenBurn: true })
 			.addInput(threadNFTUTXO, registryContract.unlock.call())
 			.addInput(authorizedContractUTXO, nameEnforcerContract.unlock.call(5n))
 			.addInput(periodAuctionNFTUTXO, registryContract.unlock.call())
@@ -1012,9 +1012,9 @@ describe('NameEnforcer', () =>
 				to: nameEnforcerContract.tokenAddress,
 				amount: authorizedContractUTXO.satoshis,
 			})
-			.addOutput({
+			.addBchChangeOutputIfNeeded({
 				to: aliceAddress,
-				amount: periodAuctionNFTUTXO.satoshis,
+				feeRate: 1,
 			});
 
 		const txPromise = await transaction.send();
@@ -1044,7 +1044,7 @@ describe('NameEnforcer', () =>
 		provider.addUtxo(registryContract.address, exclamationAuctionNFTUTXO);
 
 		// Enforce the invalid character (should pass)
-		transaction = new TransactionBuilder({ provider })
+		transaction = new TransactionBuilder({ provider, allowImplicitFungibleTokenBurn: true })
 			.addInput(threadNFTUTXO, registryContract.unlock.call())
 			.addInput(authorizedContractUTXO, nameEnforcerContract.unlock.call(5n))
 			.addInput(exclamationAuctionNFTUTXO, registryContract.unlock.call())
@@ -1064,9 +1064,9 @@ describe('NameEnforcer', () =>
 				to: nameEnforcerContract.tokenAddress,
 				amount: authorizedContractUTXO.satoshis,
 			})
-			.addOutput({
+			.addBchChangeOutputIfNeeded({
 				to: aliceAddress,
-				amount: exclamationAuctionNFTUTXO.satoshis,
+				feeRate: 1,
 			});
 
 		const txPromise = await transaction.send();
@@ -1096,7 +1096,7 @@ describe('NameEnforcer', () =>
 		provider.addUtxo(registryContract.address, dollarAuctionNFTUTXO);
 
 		// Enforce the invalid character (should pass)
-		transaction = new TransactionBuilder({ provider })
+		transaction = new TransactionBuilder({ provider, allowImplicitFungibleTokenBurn: true })
 			.addInput(threadNFTUTXO, registryContract.unlock.call())
 			.addInput(authorizedContractUTXO, nameEnforcerContract.unlock.call(5n))
 			.addInput(dollarAuctionNFTUTXO, registryContract.unlock.call())
@@ -1116,9 +1116,9 @@ describe('NameEnforcer', () =>
 				to: nameEnforcerContract.tokenAddress,
 				amount: authorizedContractUTXO.satoshis,
 			})
-			.addOutput({
+			.addBchChangeOutputIfNeeded({
 				to: aliceAddress,
-				amount: dollarAuctionNFTUTXO.satoshis,
+				feeRate: 1,
 			});
 
 		const txPromise = await transaction.send();

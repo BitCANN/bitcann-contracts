@@ -6,7 +6,7 @@ import artifacts from '../artifacts.js';
 
 describe('Accumulator', () =>
 {
-	const provider = new MockNetworkProvider();
+	const provider = new MockNetworkProvider({ updateUtxoSet: false });
 	const registryContract = new Contract(BitCANNArtifacts.Registry, [ reversedNameTokenCategory ], { provider });
 
 	const accumulatorContract = new Contract(BitCANNArtifacts.Accumulator, [], { provider });
@@ -89,7 +89,7 @@ describe('Accumulator', () =>
 	it('should fail with invalid number of inputs', async () =>
 	{
 		// Construct the transaction using the TransactionBuilder with 6 inputs instead of 5
-		transaction = new TransactionBuilder({ provider })
+		transaction = new TransactionBuilder({ provider, allowImplicitFungibleTokenBurn: true })
 			.addInput(threadNFTUTXO, registryContract.unlock.call())
 			.addInput(accumulatorUTXO, accumulatorContract.unlock.call())
 			.addInput(counterNFTUTXO, registryContract.unlock.call())
@@ -136,9 +136,9 @@ describe('Accumulator', () =>
 					},
 				},
 			})
-			.addOutput({
+			.addBchChangeOutputIfNeeded({
 				to: aliceAddress,
-				amount: pureBCHUTXO.satoshis,
+				feeRate: 1,
 			});
 
 		const txPromise = transaction.send();
@@ -150,7 +150,7 @@ describe('Accumulator', () =>
 	it('should fail with invalid number of outputs', async () =>
 	{
 		// Construct the transaction using the TransactionBuilder with 6 outputs instead of 5
-		transaction = new TransactionBuilder({ provider })
+		transaction = new TransactionBuilder({ provider, allowImplicitFungibleTokenBurn: true })
 			.addInput(threadNFTUTXO, registryContract.unlock.call())
 			.addInput(accumulatorUTXO, accumulatorContract.unlock.call())
 			.addInput(counterNFTUTXO, registryContract.unlock.call())
@@ -198,7 +198,7 @@ describe('Accumulator', () =>
 			})
 			.addOutput({
 				to: aliceAddress,
-				amount: pureBCHUTXO.satoshis,
+				amount: pureBCHUTXO.satoshis - 2000n,
 			})
 			.addOutput({
 				to: aliceAddress,
@@ -215,7 +215,7 @@ describe('Accumulator', () =>
 	{
 		// Construct the transaction with accumulator contract at wrong index
 		// Put it at index 2 instead of index 1, but this will fail at registry validation first
-		transaction = new TransactionBuilder({ provider })
+		transaction = new TransactionBuilder({ provider, allowImplicitFungibleTokenBurn: true })
 			.addInput(threadNFTUTXO, registryContract.unlock.call())
 			.addInput(counterNFTUTXO, registryContract.unlock.call())
 			.addInput(accumulatorUTXO, accumulatorContract.unlock.call())
@@ -261,9 +261,9 @@ describe('Accumulator', () =>
 					},
 				},
 			})
-			.addOutput({
+			.addBchChangeOutputIfNeeded({
 				to: aliceAddress,
-				amount: pureBCHUTXO.satoshis,
+				feeRate: 1,
 			});
 
 		const txPromise = transaction.send();
@@ -277,7 +277,7 @@ describe('Accumulator', () =>
 		// Create a different contract for output 1
 		const differentContract = new Contract(artifacts, [], { provider });
 
-		transaction = new TransactionBuilder({ provider })
+		transaction = new TransactionBuilder({ provider, allowImplicitFungibleTokenBurn: true })
 			.addInput(threadNFTUTXO, registryContract.unlock.call())
 			.addInput(accumulatorUTXO, accumulatorContract.unlock.call())
 			.addInput(counterNFTUTXO, registryContract.unlock.call())
@@ -323,9 +323,9 @@ describe('Accumulator', () =>
 					},
 				},
 			})
-			.addOutput({
+			.addBchChangeOutputIfNeeded({
 				to: aliceAddress,
-				amount: pureBCHUTXO.satoshis,
+				feeRate: 1,
 			});
 
 		const txPromise = transaction.send();
@@ -336,7 +336,7 @@ describe('Accumulator', () =>
 
 	it('should fail when output 1 has token category', async () =>
 	{
-		transaction = new TransactionBuilder({ provider })
+		transaction = new TransactionBuilder({ provider, allowImplicitFungibleTokenBurn: true })
 			.addInput(threadNFTUTXO, registryContract.unlock.call())
 			.addInput(accumulatorUTXO, accumulatorContract.unlock.call())
 			.addInput(counterNFTUTXO, registryContract.unlock.call())
@@ -386,9 +386,9 @@ describe('Accumulator', () =>
 					},
 				},
 			})
-			.addOutput({
+			.addBchChangeOutputIfNeeded({
 				to: aliceAddress,
-				amount: pureBCHUTXO.satoshis,
+				feeRate: 1,
 			});
 
 		const txPromise = transaction.send();
@@ -414,7 +414,7 @@ describe('Accumulator', () =>
 		};
 		provider.addUtxo(differentContract.address, differentCounterNFTUTXO);
 
-		transaction = new TransactionBuilder({ provider })
+		transaction = new TransactionBuilder({ provider, allowImplicitFungibleTokenBurn: true })
 			.addInput(threadNFTUTXO, registryContract.unlock.call())
 			.addInput(accumulatorUTXO, accumulatorContract.unlock.call())
 			.addInput(differentCounterNFTUTXO, differentContract.unlock.call())
@@ -460,9 +460,9 @@ describe('Accumulator', () =>
 					},
 				},
 			})
-			.addOutput({
+			.addBchChangeOutputIfNeeded({
 				to: aliceAddress,
-				amount: pureBCHUTXO.satoshis,
+				feeRate: 1,
 			});
 
 		const txPromise = transaction.send();
@@ -493,7 +493,7 @@ describe('Accumulator', () =>
 		};
 		provider.addUtxo(differentContract.address, differentAuthorizedThreadNFTUTXO);
 
-		transaction = new TransactionBuilder({ provider })
+		transaction = new TransactionBuilder({ provider, allowImplicitFungibleTokenBurn: true })
 			.addInput(threadNFTUTXO, registryContract.unlock.call())
 			.addInput(accumulatorUTXO, accumulatorContract.unlock.call())
 			.addInput(counterNFTUTXO, registryContract.unlock.call())
@@ -539,9 +539,9 @@ describe('Accumulator', () =>
 					},
 				},
 			})
-			.addOutput({
+			.addBchChangeOutputIfNeeded({
 				to: aliceAddress,
-				amount: pureBCHUTXO.satoshis,
+				feeRate: 1,
 			});
 
 		const txPromise = transaction.send();
@@ -555,7 +555,7 @@ describe('Accumulator', () =>
 		// Create a different contract for output 2
 		const differentContract = new Contract(artifacts, [], { provider });
 
-		transaction = new TransactionBuilder({ provider })
+		transaction = new TransactionBuilder({ provider, allowImplicitFungibleTokenBurn: true })
 			.addInput(threadNFTUTXO, registryContract.unlock.call())
 			.addInput(accumulatorUTXO, accumulatorContract.unlock.call())
 			.addInput(counterNFTUTXO, registryContract.unlock.call())
@@ -601,9 +601,9 @@ describe('Accumulator', () =>
 					},
 				},
 			})
-			.addOutput({
+			.addBchChangeOutputIfNeeded({
 				to: aliceAddress,
-				amount: pureBCHUTXO.satoshis,
+				feeRate: 1,
 			});
 
 		const txPromise = transaction.send();
@@ -617,7 +617,7 @@ describe('Accumulator', () =>
 		// Create a different contract for output 3
 		const differentContract = new Contract(artifacts, [], { provider });
 
-		transaction = new TransactionBuilder({ provider })
+		transaction = new TransactionBuilder({ provider, allowImplicitFungibleTokenBurn: true })
 			.addInput(threadNFTUTXO, registryContract.unlock.call())
 			.addInput(accumulatorUTXO, accumulatorContract.unlock.call())
 			.addInput(counterNFTUTXO, registryContract.unlock.call())
@@ -663,9 +663,9 @@ describe('Accumulator', () =>
 					},
 				},
 			})
-			.addOutput({
+			.addBchChangeOutputIfNeeded({
 				to: aliceAddress,
-				amount: pureBCHUTXO.satoshis,
+				feeRate: 1,
 			});
 
 		const txPromise = transaction.send();
@@ -676,7 +676,7 @@ describe('Accumulator', () =>
 
 	it('should fail when output 2 token category does not match input 2', async () =>
 	{
-		transaction = new TransactionBuilder({ provider })
+		transaction = new TransactionBuilder({ provider, allowImplicitFungibleTokenBurn: true })
 			.addInput(threadNFTUTXO, registryContract.unlock.call())
 			.addInput(accumulatorUTXO, accumulatorContract.unlock.call())
 			.addInput(counterNFTUTXO, registryContract.unlock.call())
@@ -723,9 +723,9 @@ describe('Accumulator', () =>
 					},
 				},
 			})
-			.addOutput({
+			.addBchChangeOutputIfNeeded({
 				to: aliceAddress,
-				amount: pureBCHUTXO.satoshis,
+				feeRate: 1,
 			});
 
 		const txPromise = transaction.send();
@@ -736,7 +736,7 @@ describe('Accumulator', () =>
 
 	it('should fail when output 3 token category does not match input 3', async () =>
 	{
-		transaction = new TransactionBuilder({ provider })
+		transaction = new TransactionBuilder({ provider, allowImplicitFungibleTokenBurn: true })
 			.addInput(threadNFTUTXO, registryContract.unlock.call())
 			.addInput(accumulatorUTXO, accumulatorContract.unlock.call())
 			.addInput(counterNFTUTXO, registryContract.unlock.call())
@@ -783,9 +783,9 @@ describe('Accumulator', () =>
 					},
 				},
 			})
-			.addOutput({
+			.addBchChangeOutputIfNeeded({
 				to: aliceAddress,
-				amount: pureBCHUTXO.satoshis,
+				feeRate: 1,
 			});
 
 		const txPromise = transaction.send();
@@ -818,7 +818,7 @@ describe('Accumulator', () =>
 		};
 		provider.addUtxo(registryContract.address, differentCategoryAuthorizedThreadNFTUTXO);
 
-		transaction = new TransactionBuilder({ provider })
+		transaction = new TransactionBuilder({ provider, allowImplicitFungibleTokenBurn: true })
 			.addInput(threadNFTUTXO, registryContract.unlock.call())
 			.addInput(accumulatorUTXO, accumulatorContract.unlock.call())
 			.addInput(counterNFTUTXO, registryContract.unlock.call())
@@ -864,9 +864,9 @@ describe('Accumulator', () =>
 					},
 				},
 			})
-			.addOutput({
+			.addBchChangeOutputIfNeeded({
 				to: aliceAddress,
-				amount: pureBCHUTXO.satoshis,
+				feeRate: 1,
 			});
 
 		const txPromise = transaction.send();
@@ -892,7 +892,7 @@ describe('Accumulator', () =>
 		};
 		provider.addUtxo(registryContract.address, differentCategoryCounterNFTUTXO);
 
-		transaction = new TransactionBuilder({ provider })
+		transaction = new TransactionBuilder({ provider, allowImplicitFungibleTokenBurn: true })
 			.addInput(threadNFTUTXO, registryContract.unlock.call())
 			.addInput(accumulatorUTXO, accumulatorContract.unlock.call())
 			.addInput(differentCategoryCounterNFTUTXO, registryContract.unlock.call())
@@ -938,9 +938,9 @@ describe('Accumulator', () =>
 					},
 				},
 			})
-			.addOutput({
+			.addBchChangeOutputIfNeeded({
 				to: aliceAddress,
-				amount: pureBCHUTXO.satoshis,
+				feeRate: 1,
 			});
 
 		const txPromise = transaction.send();
@@ -965,7 +965,7 @@ describe('Accumulator', () =>
 		};
 		provider.addUtxo(registryContract.address, wrongCapabilityCounterNFTUTXO);
 
-		transaction = new TransactionBuilder({ provider })
+		transaction = new TransactionBuilder({ provider, allowImplicitFungibleTokenBurn: true })
 			.addInput(threadNFTUTXO, registryContract.unlock.call())
 			.addInput(accumulatorUTXO, accumulatorContract.unlock.call())
 			.addInput(wrongCapabilityCounterNFTUTXO, registryContract.unlock.call())
@@ -1011,9 +1011,9 @@ describe('Accumulator', () =>
 					},
 				},
 			})
-			.addOutput({
+			.addBchChangeOutputIfNeeded({
 				to: aliceAddress,
-				amount: pureBCHUTXO.satoshis,
+				feeRate: 1,
 			});
 
 		const txPromise = transaction.send();
@@ -1038,7 +1038,7 @@ describe('Accumulator', () =>
 		};
 		provider.addUtxo(registryContract.address, wrongCommitmentLengthAuthorizedThreadNFTUTXO);
 
-		transaction = new TransactionBuilder({ provider })
+		transaction = new TransactionBuilder({ provider, allowImplicitFungibleTokenBurn: true })
 			.addInput(threadNFTUTXO, registryContract.unlock.call())
 			.addInput(accumulatorUTXO, accumulatorContract.unlock.call())
 			.addInput(counterNFTUTXO, registryContract.unlock.call())
@@ -1084,9 +1084,9 @@ describe('Accumulator', () =>
 					},
 				},
 			})
-			.addOutput({
+			.addBchChangeOutputIfNeeded({
 				to: aliceAddress,
-				amount: pureBCHUTXO.satoshis,
+				feeRate: 1,
 			});
 
 		const txPromise = transaction.send();
@@ -1112,7 +1112,7 @@ describe('Accumulator', () =>
 		};
 		provider.addUtxo(registryContract.address, emptyCommitmentCounterNFTUTXO);
 
-		transaction = new TransactionBuilder({ provider })
+		transaction = new TransactionBuilder({ provider, allowImplicitFungibleTokenBurn: true })
 			.addInput(threadNFTUTXO, registryContract.unlock.call())
 			.addInput(accumulatorUTXO, accumulatorContract.unlock.call())
 			.addInput(emptyCommitmentCounterNFTUTXO, registryContract.unlock.call())
@@ -1158,9 +1158,9 @@ describe('Accumulator', () =>
 					},
 				},
 			})
-			.addOutput({
+			.addBchChangeOutputIfNeeded({
 				to: aliceAddress,
-				amount: pureBCHUTXO.satoshis,
+				feeRate: 1,
 			});
 
 		const txPromise = transaction.send();
@@ -1185,7 +1185,7 @@ describe('Accumulator', () =>
 		};
 		provider.addUtxo(registryContract.address, zeroAmountCounterNFTUTXO);
 
-		transaction = new TransactionBuilder({ provider })
+		transaction = new TransactionBuilder({ provider, allowImplicitFungibleTokenBurn: true })
 			.addInput(threadNFTUTXO, registryContract.unlock.call())
 			.addInput(accumulatorUTXO, accumulatorContract.unlock.call())
 			.addInput(zeroAmountCounterNFTUTXO, registryContract.unlock.call())
@@ -1231,9 +1231,9 @@ describe('Accumulator', () =>
 					},
 				},
 			})
-			.addOutput({
+			.addBchChangeOutputIfNeeded({
 				to: aliceAddress,
-				amount: pureBCHUTXO.satoshis,
+				feeRate: 1,
 			});
 
 		const txPromise = transaction.send();
@@ -1244,7 +1244,7 @@ describe('Accumulator', () =>
 
 	it('should fail when output 2 token amount is not sum of input amounts', async () =>
 	{
-		transaction = new TransactionBuilder({ provider })
+		transaction = new TransactionBuilder({ provider, allowImplicitFungibleTokenBurn: true })
 			.addInput(threadNFTUTXO, registryContract.unlock.call())
 			.addInput(accumulatorUTXO, accumulatorContract.unlock.call())
 			.addInput(counterNFTUTXO, registryContract.unlock.call())
@@ -1290,9 +1290,9 @@ describe('Accumulator', () =>
 					},
 				},
 			})
-			.addOutput({
+			.addBchChangeOutputIfNeeded({
 				to: aliceAddress,
-				amount: pureBCHUTXO.satoshis,
+				feeRate: 1,
 			});
 
 		const txPromise = transaction.send();
@@ -1313,7 +1313,7 @@ describe('Accumulator', () =>
 		};
 		provider.addUtxo(aliceAddress, tokenInput4UTXO);
 
-		transaction = new TransactionBuilder({ provider })
+		transaction = new TransactionBuilder({ provider, allowImplicitFungibleTokenBurn: true })
 			.addInput(threadNFTUTXO, registryContract.unlock.call())
 			.addInput(accumulatorUTXO, accumulatorContract.unlock.call())
 			.addInput(counterNFTUTXO, registryContract.unlock.call())
@@ -1359,9 +1359,9 @@ describe('Accumulator', () =>
 					},
 				},
 			})
-			.addOutput({
+			.addBchChangeOutputIfNeeded({
 				to: aliceAddress,
-				amount: tokenInput4UTXO.satoshis,
+				feeRate: 1,
 			});
 
 		const txPromise = transaction.send();
@@ -1372,7 +1372,7 @@ describe('Accumulator', () =>
 
 	it('should fail when output 4 has token category', async () =>
 	{
-		transaction = new TransactionBuilder({ provider })
+		transaction = new TransactionBuilder({ provider, allowImplicitFungibleTokenBurn: true })
 			.addInput(threadNFTUTXO, registryContract.unlock.call())
 			.addInput(accumulatorUTXO, accumulatorContract.unlock.call())
 			.addInput(counterNFTUTXO, registryContract.unlock.call())
@@ -1420,7 +1420,7 @@ describe('Accumulator', () =>
 			})
 			.addOutput({
 				to: aliceTokenAddress,
-				amount: pureBCHUTXO.satoshis,
+				amount: pureBCHUTXO.satoshis - 2000n,
 				token: {
 					category: nameTokenCategory,
 					amount: BigInt(1),
@@ -1435,7 +1435,7 @@ describe('Accumulator', () =>
 
 	it('should succeed with valid transaction', async () =>
 	{
-		transaction = new TransactionBuilder({ provider })
+		transaction = new TransactionBuilder({ provider, allowImplicitFungibleTokenBurn: true })
 			.addInput(threadNFTUTXO, registryContract.unlock.call())
 			.addInput(accumulatorUTXO, accumulatorContract.unlock.call())
 			.addInput(counterNFTUTXO, registryContract.unlock.call())
@@ -1481,9 +1481,9 @@ describe('Accumulator', () =>
 					},
 				},
 			})
-			.addOutput({
+			.addBchChangeOutputIfNeeded({
 				to: aliceAddress,
-				amount: pureBCHUTXO.satoshis,
+				feeRate: 1,
 			});
 
 		const txPromise = transaction.send();
