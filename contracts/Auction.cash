@@ -1,5 +1,26 @@
 pragma cashscript ^0.14.0;
 
+function requireValidName(bytes name) {
+  // May 2026 (P2S CHIP): max NFT commitment is 128 bytes (pkh 20 + name), but the 2025 density-based
+  // op-cost limits bound practical per-character validation well below that commitment ceiling.
+  require(name.length > 0, "Name: length must be at least 1 character");
+  require(name.length <= 41, "Name: length must be at most 41 characters");
+
+  // Allowed: a-z, A-Z, 0-9, and '-'
+  for (int nameIndex = 0; nameIndex < name.length; nameIndex++) {
+    bytes nameCodeUnit = name.slice(nameIndex, nameIndex + 1);
+    int nameCodePoint = int(nameCodeUnit);
+
+    require(
+      nameCodePoint == 45 ||
+      within(nameCodePoint, 97, 123) ||
+      within(nameCodePoint, 65, 91) ||
+      within(nameCodePoint, 48, 58),
+      "Name: character must be alphanumeric or hyphen"
+    );
+  }
+}
+
 contract Auction() {
   /**
    * Starts a new name registration auction.
@@ -12,7 +33,7 @@ contract Auction() {
    *   - category: NameCategory
    *   - tokenAmount: RegistrationID
    *   - satoshiValue: BidAmount
-   *   - commitment: Bidder's PKH (20 bytes) + Name (16 bytes)
+   *   - commitment: Bidder's PKH (20 bytes) + Name (bytes)
    * 
    * @inputs
    * - Input0: Registry Contract's authorizedThreadNFT i.e immutable NFT with commitment that has the lockingBytecode of this contract
@@ -28,6 +49,8 @@ contract Auction() {
    * - Output4: Optional change in BCH
    */
   function call(bytes name) {
+    requireValidName(name);
+
     // Info: Ignored checks:
     // - No transaction version enforcement. The contract at 0th index, i.e the Registry Contract has enforced the transaction version,
     // since all the main utxos live with the registry contract, there is no need to enforce it here as well.
@@ -96,10 +119,6 @@ contract Auction() {
     // OP_EQUALVERIFY OP_CHECKSIG
     require(pkhLockingBytecodeTail == 0x88ac, "Input 3: locking bytecode must end with OP_EQUALVERIFY OP_CHECKSIG (0x88ac)");
     require(tx.outputs[3].nftCommitment == pkh + name, "Output 3: NFT commitment must match bidder PKH + name");
-
-    // Ensure that the name is not too long, as of 2025 upgrade, the nftcommitment is 40 bytes.
-    // 20 bytes pkh + 16 bytes name + 4 bytes TLD
-    require(name.length <= 16, "Name: length must be at most 16 characters");
 
     // CounterNFT should keep the same category and capability.
     require(tx.outputs[2].tokenCategory == tx.inputs[2].tokenCategory, "Output 2: counter NFT token category must match input 2");

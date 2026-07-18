@@ -44,5 +44,5 @@ export default {
 			'enforceLocktimeGuard': true,
 		},
 	},
-	'updatedAt': '2026-07-17T15:57:37.421Z',
+	'updatedAt': '2026-07-18T06:33:34.178Z',
 };

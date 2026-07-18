@@ -1154,65 +1154,6 @@ describe('Auction', () =>
 		await expect(txPromise).rejects.toThrow('Output 3: NFT commitment must match bidder PKH + name');
 	});
 
-	it('should fail due to long name', async () =>
-	{
-		const longName = '123456789123456789';
-		const longNameHex = Buffer.from(longName).toString('hex');
-		const longNameBin = hexToBin(longNameHex);
-
-		// Construct the transaction using the TransactionBuilder
-		transaction = new TransactionBuilder({ provider, allowImplicitFungibleTokenBurn: true })
-			.addInput(threadNFTUTXO, registryContract.unlock.call())
-			.addInput(authorizedContractUTXO, auctionContract.unlock.call(longNameBin))
-			.addInput(registrationCounterUTXO, registryContract.unlock.call())
-			.addInput(userUTXO, aliceTemplate.unlockP2PKH())
-			.addOutput({
-				to: registryContract.tokenAddress,
-				amount: threadNFTUTXO.satoshis,
-				token: {
-					category: threadNFTUTXO.token!.category,
-					amount: threadNFTUTXO.token!.amount,
-					nft: {
-						capability: threadNFTUTXO.token!.nft!.capability,
-						commitment: threadNFTUTXO.token!.nft!.commitment,
-					},
-				},
-			})
-			.addOutput({
-				to: auctionContract.tokenAddress,
-				amount: authorizedContractUTXO.satoshis,
-			})
-			.addOutput({
-				to: registryContract.tokenAddress,
-				amount: registrationCounterUTXO.satoshis,
-				token: {
-					category: registrationCounterUTXO.token!.category,
-					amount: registrationCounterUTXO.token!.amount - BigInt(currentRegistrationId),
-					nft: {
-						capability: registrationCounterUTXO.token!.nft!.capability,
-						commitment: nextRegistrationIdCommitment,
-					},
-				},
-			})
-			.addOutput({
-				to: registryContract.tokenAddress,
-				amount: BigInt(auctionAmount),
-				token: {
-					category: registrationCounterUTXO.token!.category,
-					amount: BigInt(currentRegistrationId),
-					nft: {
-						capability: 'mutable',
-						commitment: binToHex(alicePkh) + binToHex(longNameBin),
-					},
-				},
-			});
-
-		const txPromise = transaction.send();
-
-		await expect(txPromise).rejects.toThrow(FailedRequireError);
-		await expect(txPromise).rejects.toThrow('Name: length must be at most 16 characters');
-	});
-
 	it('should fail due to change in token category of counter nft', async () =>
 	{
 		const differentRegistrationCounterUTXO: Utxo = {

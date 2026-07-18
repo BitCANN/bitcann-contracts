@@ -22,7 +22,6 @@ describe('imports', () =>
 			'Bid',
 			'Name',
 			'Factory',
-			'NameEnforcer',
 			'OwnershipGuard',
 			'ConflictResolver',
 			'Accumulator',
