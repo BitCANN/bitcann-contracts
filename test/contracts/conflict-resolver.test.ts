@@ -7,7 +7,7 @@ import artifacts from '../artifacts.js';
 
 describe('ConflictResolver', () =>
 {
-	const provider = new MockNetworkProvider();
+	const provider = new MockNetworkProvider({ updateUtxoSet: false });
 	const registryContract = new Contract(BitCANNArtifacts.Registry, [ reversedNameTokenCategory ], { provider });
 	const conflictResolverContract = new Contract(BitCANNArtifacts.ConflictResolver, [], { provider });
 	const testContract = new Contract(artifacts, [], { provider });
@@ -84,7 +84,7 @@ describe('ConflictResolver', () =>
 	it('should fail with invalid number of inputs', async () =>
 	{
 		// Construct the transaction using the TransactionBuilder with 5 inputs instead of 4
-		transaction = new TransactionBuilder({ provider })
+		transaction = new TransactionBuilder({ provider, allowImplicitFungibleTokenBurn: true })
 			.addInput(threadNFTUTXO, registryContract.unlock.call())
 			.addInput(authorizedContractUTXO, conflictResolverContract.unlock.call())
 			.addInput(validAuctionNFTUTXO, registryContract.unlock.call())
@@ -118,9 +118,9 @@ describe('ConflictResolver', () =>
 					},
 				},
 			})
-			.addOutput({
+			.addBchChangeOutputIfNeeded({
 				to: aliceAddress,
-				amount: invalidAuctionNFTUTXO.satoshis,
+				feeRate: 1,
 			});
 
 		const txPromise = transaction.send();
@@ -132,7 +132,7 @@ describe('ConflictResolver', () =>
 	it('should fail with invalid number of outputs', async () =>
 	{
 		// Construct the transaction using the TransactionBuilder with 5 outputs instead of 4
-		transaction = new TransactionBuilder({ provider })
+		transaction = new TransactionBuilder({ provider, allowImplicitFungibleTokenBurn: true })
 			.addInput(threadNFTUTXO, registryContract.unlock.call())
 			.addInput(authorizedContractUTXO, conflictResolverContract.unlock.call())
 			.addInput(validAuctionNFTUTXO, registryContract.unlock.call())
@@ -167,7 +167,7 @@ describe('ConflictResolver', () =>
 			})
 			.addOutput({
 				to: aliceAddress,
-				amount: invalidAuctionNFTUTXO.satoshis,
+				amount: invalidAuctionNFTUTXO.satoshis - 2000n,
 			})
 			.addOutput({
 				to: aliceAddress,
@@ -183,7 +183,7 @@ describe('ConflictResolver', () =>
 	it('should fail when contract is not used at input index 1', async () =>
 	{
 		// Construct the transaction using the TransactionBuilder with contract at input 0 instead of 1
-		transaction = new TransactionBuilder({ provider })
+		transaction = new TransactionBuilder({ provider, allowImplicitFungibleTokenBurn: true })
 			.addInput(authorizedContractUTXO, conflictResolverContract.unlock.call())
 			.addInput(threadNFTUTXO, registryContract.unlock.call())
 			.addInput(validAuctionNFTUTXO, registryContract.unlock.call())
@@ -216,9 +216,9 @@ describe('ConflictResolver', () =>
 					},
 				},
 			})
-			.addOutput({
+			.addBchChangeOutputIfNeeded({
 				to: aliceAddress,
-				amount: invalidAuctionNFTUTXO.satoshis,
+				feeRate: 1,
 			});
 
 		const txPromise = transaction.send();
@@ -232,7 +232,7 @@ describe('ConflictResolver', () =>
 		provider.addUtxo(testContract.address, validAuctionNFTUTXO);
 
 		// Construct the transaction using the TransactionBuilder
-		transaction = new TransactionBuilder({ provider })
+		transaction = new TransactionBuilder({ provider, allowImplicitFungibleTokenBurn: true })
 			.addInput(threadNFTUTXO, registryContract.unlock.call())
 			.addInput(authorizedContractUTXO, conflictResolverContract.unlock.call())
 			.addInput(validAuctionNFTUTXO, testContract.unlock.call())
@@ -265,9 +265,9 @@ describe('ConflictResolver', () =>
 					},
 				},
 			})
-			.addOutput({
+			.addBchChangeOutputIfNeeded({
 				to: aliceAddress,
-				amount: invalidAuctionNFTUTXO.satoshis,
+				feeRate: 1,
 			});
 
 		const txPromise = transaction.send();
@@ -281,7 +281,7 @@ describe('ConflictResolver', () =>
 		provider.addUtxo(testContract.address, invalidAuctionNFTUTXO);
 
 		// Construct the transaction using the TransactionBuilder
-		transaction = new TransactionBuilder({ provider })
+		transaction = new TransactionBuilder({ provider, allowImplicitFungibleTokenBurn: true })
 			.addInput(threadNFTUTXO, registryContract.unlock.call())
 			.addInput(authorizedContractUTXO, conflictResolverContract.unlock.call())
 			.addInput(validAuctionNFTUTXO, registryContract.unlock.call())
@@ -314,9 +314,9 @@ describe('ConflictResolver', () =>
 					},
 				},
 			})
-			.addOutput({
+			.addBchChangeOutputIfNeeded({
 				to: aliceAddress,
-				amount: invalidAuctionNFTUTXO.satoshis,
+				feeRate: 1,
 			});
 
 		const txPromise = transaction.send();
@@ -343,7 +343,7 @@ describe('ConflictResolver', () =>
 		provider.addUtxo(registryContract.address, customValidAuctionNFTUTXO);
 
 		// Construct the transaction using the TransactionBuilder
-		transaction = new TransactionBuilder({ provider })
+		transaction = new TransactionBuilder({ provider, allowImplicitFungibleTokenBurn: true })
 			.addInput(threadNFTUTXO, registryContract.unlock.call())
 			.addInput(authorizedContractUTXO, conflictResolverContract.unlock.call())
 			.addInput(customValidAuctionNFTUTXO, registryContract.unlock.call())
@@ -376,9 +376,9 @@ describe('ConflictResolver', () =>
 					},
 				},
 			})
-			.addOutput({
+			.addBchChangeOutputIfNeeded({
 				to: aliceAddress,
-				amount: invalidAuctionNFTUTXO.satoshis,
+				feeRate: 1,
 			});
 
 		const txPromise = transaction.send();
@@ -405,7 +405,7 @@ describe('ConflictResolver', () =>
 		provider.addUtxo(registryContract.address, customValidAuctionNFTUTXO);
 
 		// Construct the transaction using the TransactionBuilder
-		transaction = new TransactionBuilder({ provider })
+		transaction = new TransactionBuilder({ provider, allowImplicitFungibleTokenBurn: true })
 			.addInput(threadNFTUTXO, registryContract.unlock.call())
 			.addInput(authorizedContractUTXO, conflictResolverContract.unlock.call())
 			.addInput(customValidAuctionNFTUTXO, registryContract.unlock.call())
@@ -438,9 +438,9 @@ describe('ConflictResolver', () =>
 					},
 				},
 			})
-			.addOutput({
+			.addBchChangeOutputIfNeeded({
 				to: aliceAddress,
-				amount: invalidAuctionNFTUTXO.satoshis,
+				feeRate: 1,
 			});
 
 		const txPromise = transaction.send();
@@ -467,7 +467,7 @@ describe('ConflictResolver', () =>
 		provider.addUtxo(registryContract.address, customInvalidAuctionNFTUTXO);
 
 		// Construct the transaction using the TransactionBuilder
-		transaction = new TransactionBuilder({ provider })
+		transaction = new TransactionBuilder({ provider, allowImplicitFungibleTokenBurn: true })
 			.addInput(threadNFTUTXO, registryContract.unlock.call())
 			.addInput(authorizedContractUTXO, conflictResolverContract.unlock.call())
 			.addInput(validAuctionNFTUTXO, registryContract.unlock.call())
@@ -500,9 +500,9 @@ describe('ConflictResolver', () =>
 					},
 				},
 			})
-			.addOutput({
+			.addBchChangeOutputIfNeeded({
 				to: aliceAddress,
-				amount: customInvalidAuctionNFTUTXO.satoshis,
+				feeRate: 1,
 			});
 
 		const txPromise = transaction.send();
@@ -532,7 +532,7 @@ describe('ConflictResolver', () =>
 		provider.addUtxo(registryContract.address, customInvalidAuctionNFTUTXO);
 
 		// Construct the transaction using the TransactionBuilder
-		transaction = new TransactionBuilder({ provider })
+		transaction = new TransactionBuilder({ provider, allowImplicitFungibleTokenBurn: true })
 			.addInput(threadNFTUTXO, registryContract.unlock.call())
 			.addInput(authorizedContractUTXO, conflictResolverContract.unlock.call())
 			.addInput(validAuctionNFTUTXO, registryContract.unlock.call())
@@ -565,9 +565,9 @@ describe('ConflictResolver', () =>
 					},
 				},
 			})
-			.addOutput({
+			.addBchChangeOutputIfNeeded({
 				to: aliceAddress,
-				amount: customInvalidAuctionNFTUTXO.satoshis,
+				feeRate: 1,
 			});
 
 		const txPromise = transaction.send();
@@ -595,7 +595,7 @@ describe('ConflictResolver', () =>
 		provider.addUtxo(registryContract.address, customValidAuctionNFTUTXO);
 
 		// Construct the transaction using the TransactionBuilder
-		transaction = new TransactionBuilder({ provider })
+		transaction = new TransactionBuilder({ provider, allowImplicitFungibleTokenBurn: true })
 			.addInput(threadNFTUTXO, registryContract.unlock.call())
 			.addInput(authorizedContractUTXO, conflictResolverContract.unlock.call())
 			.addInput(customValidAuctionNFTUTXO, registryContract.unlock.call())
@@ -628,9 +628,9 @@ describe('ConflictResolver', () =>
 					},
 				},
 			})
-			.addOutput({
+			.addBchChangeOutputIfNeeded({
 				to: aliceAddress,
-				amount: invalidAuctionNFTUTXO.satoshis,
+				feeRate: 1,
 			});
 
 		const txPromise = transaction.send();
@@ -642,7 +642,7 @@ describe('ConflictResolver', () =>
 	it('should fail due to token amount mismatch', async () =>
 	{
 		// Construct the transaction using the TransactionBuilder
-		transaction = new TransactionBuilder({ provider })
+		transaction = new TransactionBuilder({ provider, allowImplicitFungibleTokenBurn: true })
 			.addInput(threadNFTUTXO, registryContract.unlock.call())
 			.addInput(authorizedContractUTXO, conflictResolverContract.unlock.call())
 			.addInput(validAuctionNFTUTXO, registryContract.unlock.call())
@@ -676,9 +676,9 @@ describe('ConflictResolver', () =>
 					},
 				},
 			})
-			.addOutput({
+			.addBchChangeOutputIfNeeded({
 				to: aliceAddress,
-				amount: invalidAuctionNFTUTXO.satoshis,
+				feeRate: 1,
 			});
 
 		const txPromise = transaction.send();
@@ -690,7 +690,7 @@ describe('ConflictResolver', () =>
 	it('should fail due to reward not being pure BCH', async () =>
 	{
 		// Construct the transaction using the TransactionBuilder
-		transaction = new TransactionBuilder({ provider })
+		transaction = new TransactionBuilder({ provider, allowImplicitFungibleTokenBurn: true })
 			.addInput(threadNFTUTXO, registryContract.unlock.call())
 			.addInput(authorizedContractUTXO, conflictResolverContract.unlock.call())
 			.addInput(validAuctionNFTUTXO, registryContract.unlock.call())
@@ -725,7 +725,7 @@ describe('ConflictResolver', () =>
 			})
 			.addOutput({
 				to: aliceTokenAddress,
-				amount: invalidAuctionNFTUTXO.satoshis,
+				amount: invalidAuctionNFTUTXO.satoshis - 2000n,
 				token: {
 					category: nameTokenCategory,
 					amount: BigInt(0),
@@ -746,7 +746,7 @@ describe('ConflictResolver', () =>
 	it('should pass with valid conflict resolution', async () =>
 	{
 		// Construct the transaction using the TransactionBuilder
-		transaction = new TransactionBuilder({ provider })
+		transaction = new TransactionBuilder({ provider, allowImplicitFungibleTokenBurn: true })
 			.addInput(threadNFTUTXO, registryContract.unlock.call())
 			.addInput(authorizedContractUTXO, conflictResolverContract.unlock.call())
 			.addInput(validAuctionNFTUTXO, registryContract.unlock.call())
@@ -779,9 +779,9 @@ describe('ConflictResolver', () =>
 					},
 				},
 			})
-			.addOutput({
+			.addBchChangeOutputIfNeeded({
 				to: aliceAddress,
-				amount: invalidAuctionNFTUTXO.satoshis,
+				feeRate: 1,
 			});
 
 		const txPromise = await transaction.send();
@@ -824,7 +824,7 @@ describe('ConflictResolver', () =>
 		provider.addUtxo(registryContract.address, invalidAuction1UTXO);
 
 		// Construct the transaction using the TransactionBuilder
-		transaction = new TransactionBuilder({ provider })
+		transaction = new TransactionBuilder({ provider, allowImplicitFungibleTokenBurn: true })
 			.addInput(threadNFTUTXO, registryContract.unlock.call())
 			.addInput(authorizedContractUTXO, conflictResolverContract.unlock.call())
 			.addInput(validAuction1UTXO, registryContract.unlock.call())
@@ -857,9 +857,9 @@ describe('ConflictResolver', () =>
 					},
 				},
 			})
-			.addOutput({
+			.addBchChangeOutputIfNeeded({
 				to: aliceAddress,
-				amount: invalidAuction1UTXO.satoshis,
+				feeRate: 1,
 			});
 
 		const txPromise = await transaction.send();
@@ -901,7 +901,7 @@ describe('ConflictResolver', () =>
 		provider.addUtxo(registryContract.address, invalidAuctionLargeUTXO);
 
 		// Construct the transaction using the TransactionBuilder
-		transaction = new TransactionBuilder({ provider })
+		transaction = new TransactionBuilder({ provider, allowImplicitFungibleTokenBurn: true })
 			.addInput(threadNFTUTXO, registryContract.unlock.call())
 			.addInput(authorizedContractUTXO, conflictResolverContract.unlock.call())
 			.addInput(validAuctionLargeUTXO, registryContract.unlock.call())
@@ -934,9 +934,9 @@ describe('ConflictResolver', () =>
 					},
 				},
 			})
-			.addOutput({
+			.addBchChangeOutputIfNeeded({
 				to: aliceAddress,
-				amount: invalidAuctionLargeUTXO.satoshis,
+				feeRate: 1,
 			});
 
 		const txPromise = await transaction.send();

@@ -6,7 +6,7 @@ import { padVmNumber } from '../utils.js';
 
 describe('Name', () =>
 {
-	const provider = new MockNetworkProvider();
+	const provider = new MockNetworkProvider({ updateUtxoSet: false });
 
 	const name = 'test';
 	const nameHex = Buffer.from(name).toString('hex');
@@ -186,7 +186,7 @@ describe('Name', () =>
 
 		it('should pass with valid use of internal and external auth NFT', async () =>
 		{
-			transaction = new TransactionBuilder({ provider })
+			transaction = new TransactionBuilder({ provider, allowImplicitFungibleTokenBurn: true })
 				.addInput(internalAuthNFTUTXO, nameContract.unlock.useAuth(BigInt(1)))
 				.addInput(ownershipNFTUTXO, aliceTemplate.unlockP2PKH())
 				.addOutput({
@@ -203,7 +203,7 @@ describe('Name', () =>
 				})
 				.addOutput({
 					to: aliceTokenAddress,
-					amount: ownershipNFTUTXO.satoshis,
+					amount: ownershipNFTUTXO.satoshis - 2000n,
 					token: {
 						category: ownershipNFTUTXO.token!.category,
 						amount: ownershipNFTUTXO.token!.amount,
@@ -221,7 +221,7 @@ describe('Name', () =>
 
 		it('should fail due to incorrect lockingbytecode of internalauth output', async () =>
 		{
-			transaction = new TransactionBuilder({ provider })
+			transaction = new TransactionBuilder({ provider, allowImplicitFungibleTokenBurn: true })
 				.addInput(internalAuthNFTUTXO, nameContract.unlock.useAuth(BigInt(1)))
 				.addInput(ownershipNFTUTXO, aliceTemplate.unlockP2PKH())
 				.addOutput({
@@ -238,7 +238,7 @@ describe('Name', () =>
 				})
 				.addOutput({
 					to: aliceTokenAddress,
-					amount: ownershipNFTUTXO.satoshis,
+					amount: ownershipNFTUTXO.satoshis - 2000n,
 					token: {
 						category: ownershipNFTUTXO.token!.category,
 						amount: ownershipNFTUTXO.token!.amount,
@@ -270,7 +270,7 @@ describe('Name', () =>
 
 			provider.addUtxo(nameContract.address, internalAuthNFTUTXOWithDIfferentCategory);
 
-			transaction = new TransactionBuilder({ provider })
+			transaction = new TransactionBuilder({ provider, allowImplicitFungibleTokenBurn: true })
 				.addInput(internalAuthNFTUTXOWithDIfferentCategory, nameContract.unlock.useAuth(BigInt(1)))
 				.addInput(ownershipNFTUTXO, aliceTemplate.unlockP2PKH())
 				.addOutput({
@@ -287,7 +287,7 @@ describe('Name', () =>
 				})
 				.addOutput({
 					to: aliceTokenAddress,
-					amount: ownershipNFTUTXO.satoshis,
+					amount: ownershipNFTUTXO.satoshis - 2000n,
 					token: {
 						category: ownershipNFTUTXO.token!.category,
 						amount: ownershipNFTUTXO.token!.amount,
@@ -319,7 +319,7 @@ describe('Name', () =>
 
 			provider.addUtxo(testContract.address, internalAuthNFTUTXOCloneWithDIfferentCategory);
 
-			transaction = new TransactionBuilder({ provider })
+			transaction = new TransactionBuilder({ provider, allowImplicitFungibleTokenBurn: true })
 				.addInput(internalAuthNFTUTXOCloneWithDIfferentCategory, testContract.unlock.call())
 				.addInput(internalAuthNFTUTXO, nameContract.unlock.useAuth(BigInt(1)))
 				.addInput(ownershipNFTUTXO, aliceTemplate.unlockP2PKH())
@@ -337,21 +337,21 @@ describe('Name', () =>
 				})
 				.addOutput({
 					to: nameContract.tokenAddress,
-					amount: internalAuthNFTUTXOCloneWithDIfferentCategory.satoshis,
+					amount: internalAuthNFTUTXO.satoshis,
 					token: {
 						category: internalAuthNFTUTXOCloneWithDIfferentCategory.token!.category,
-						amount: internalAuthNFTUTXOCloneWithDIfferentCategory.token!.amount,
+						amount: internalAuthNFTUTXO.token!.amount,
 						nft: {
-							capability: internalAuthNFTUTXOCloneWithDIfferentCategory.token!.nft!.capability,
-							commitment: internalAuthNFTUTXOCloneWithDIfferentCategory.token!.nft!.commitment,
+							capability: internalAuthNFTUTXO.token!.nft!.capability,
+							commitment: internalAuthNFTUTXO.token!.nft!.commitment,
 						},
 					},
 				})
 				.addOutput({
 					to: aliceTokenAddress,
-					amount: ownershipNFTUTXO.satoshis,
+					amount: ownershipNFTUTXO.satoshis - 2000n,
 					token: {
-						category: internalAuthNFTUTXOCloneWithDIfferentCategory.token!.category,
+						category: ownershipNFTUTXO.token!.category,
 						amount: ownershipNFTUTXO.token!.amount,
 						nft: {
 							capability: ownershipNFTUTXO.token!.nft!.capability,
@@ -367,7 +367,7 @@ describe('Name', () =>
 
 		it('should fail due to incorrect nft commitment of internalauth output', async () =>
 		{
-			transaction = new TransactionBuilder({ provider })
+			transaction = new TransactionBuilder({ provider, allowImplicitFungibleTokenBurn: true })
 				.addInput(internalAuthNFTUTXO, nameContract.unlock.useAuth(BigInt(1)))
 				.addInput(ownershipNFTUTXO, aliceTemplate.unlockP2PKH())
 				.addOutput({
@@ -384,7 +384,7 @@ describe('Name', () =>
 				})
 				.addOutput({
 					to: aliceTokenAddress,
-					amount: ownershipNFTUTXO.satoshis,
+					amount: ownershipNFTUTXO.satoshis - 2000n,
 					token: {
 						category: ownershipNFTUTXO.token!.category,
 						amount: ownershipNFTUTXO.token!.amount,
@@ -416,7 +416,7 @@ describe('Name', () =>
 
 			provider.addUtxo(nameContract.address, ownershipNFTUTXOWithDIfferentCategory);
 
-			transaction = new TransactionBuilder({ provider })
+			transaction = new TransactionBuilder({ provider, allowImplicitFungibleTokenBurn: true })
 				.addInput(internalAuthNFTUTXO, nameContract.unlock.useAuth(BigInt(1)))
 				.addInput(ownershipNFTUTXOWithDIfferentCategory, aliceTemplate.unlockP2PKH())
 				.addOutput({
@@ -433,7 +433,7 @@ describe('Name', () =>
 				})
 				.addOutput({
 					to: aliceTokenAddress,
-					amount: ownershipNFTUTXOWithDIfferentCategory.satoshis,
+					amount: ownershipNFTUTXOWithDIfferentCategory.satoshis - 2000n,
 					token: {
 						category: ownershipNFTUTXOWithDIfferentCategory.token!.category,
 						amount: ownershipNFTUTXOWithDIfferentCategory.token!.amount,
@@ -479,7 +479,7 @@ describe('Name', () =>
 
 			provider.addUtxo(nameContract.address, ownershipNFTUTXOWithDIfferentCategory);
 
-			transaction = new TransactionBuilder({ provider })
+			transaction = new TransactionBuilder({ provider, allowImplicitFungibleTokenBurn: true })
 				.addInput(internalAuthNFTUTXOCloneWithDIfferentCategory, testContract.unlock.call())
 				.addInput(internalAuthNFTUTXO, nameContract.unlock.useAuth(BigInt(1)))
 				.addInput(ownershipNFTUTXO, aliceTemplate.unlockP2PKH())
@@ -509,7 +509,7 @@ describe('Name', () =>
 				})
 				.addOutput({
 					to: aliceTokenAddress,
-					amount: ownershipNFTUTXO.satoshis,
+					amount: ownershipNFTUTXO.satoshis - 2000n,
 					token: {
 						category: internalAuthNFTUTXOCloneWithDIfferentCategory.token!.category,
 						amount: ownershipNFTUTXO.token!.amount,
@@ -527,7 +527,7 @@ describe('Name', () =>
 
 		it('should fail due to incorrect commitment of ownership output', async () =>
 		{
-			transaction = new TransactionBuilder({ provider })
+			transaction = new TransactionBuilder({ provider, allowImplicitFungibleTokenBurn: true })
 				.addInput(internalAuthNFTUTXO, nameContract.unlock.useAuth(BigInt(1)))
 				.addInput(differentNameOwnershipNFTUTXO, aliceTemplate.unlockP2PKH())
 				.addOutput({
@@ -544,7 +544,7 @@ describe('Name', () =>
 				})
 				.addOutput({
 					to: aliceTokenAddress,
-					amount: differentNameOwnershipNFTUTXO.satoshis,
+					amount: differentNameOwnershipNFTUTXO.satoshis - 2000n,
 					token: {
 						category: differentNameOwnershipNFTUTXO.token!.category,
 						amount: differentNameOwnershipNFTUTXO.token!.amount,
@@ -562,7 +562,7 @@ describe('Name', () =>
 
 		it('should fail due to mismatching commitment of internal auth NFT and ownership NFT registration ID', async () =>
 		{
-			transaction = new TransactionBuilder({ provider })
+			transaction = new TransactionBuilder({ provider, allowImplicitFungibleTokenBurn: true })
 				.addInput(newInternalAuthNFTUTXO, nameContract.unlock.useAuth(BigInt(1)))
 				.addInput(ownershipNFTUTXO, aliceTemplate.unlockP2PKH())
 				.addOutput({
@@ -579,7 +579,7 @@ describe('Name', () =>
 				})
 				.addOutput({
 					to: aliceTokenAddress,
-					amount: ownershipNFTUTXO.satoshis,
+					amount: ownershipNFTUTXO.satoshis - 2000n,
 					token: {
 						category: ownershipNFTUTXO.token!.category,
 						amount: ownershipNFTUTXO.token!.amount,
@@ -597,7 +597,7 @@ describe('Name', () =>
 
 		it('should fail due to mismatching commitment of ownership nft output', async () =>
 		{
-			transaction = new TransactionBuilder({ provider })
+			transaction = new TransactionBuilder({ provider, allowImplicitFungibleTokenBurn: true })
 				.addInput(internalAuthNFTUTXO, nameContract.unlock.useAuth(BigInt(1)))
 				.addInput(ownershipNFTUTXO, aliceTemplate.unlockP2PKH())
 				.addOutput({
@@ -614,7 +614,7 @@ describe('Name', () =>
 				})
 				.addOutput({
 					to: aliceTokenAddress,
-					amount: ownershipNFTUTXO.satoshis,
+					amount: ownershipNFTUTXO.satoshis - 2000n,
 					token: {
 						category: ownershipNFTUTXO.token!.category,
 						amount: ownershipNFTUTXO.token!.amount,
@@ -649,7 +649,7 @@ describe('Name', () =>
 					},
 				},
 			};
-			transaction = new TransactionBuilder({ provider })
+			transaction = new TransactionBuilder({ provider, allowImplicitFungibleTokenBurn: true })
 				.addInput(externalAuthNFTUTXO, nameContract.unlock.penaliseInvalidName(BigInt(1)))
 				.addInput(internalAuthNFTWithName, nameContract.unlock.penaliseInvalidName(BigInt(1)))
 				.addInput(pureBCHUTXO, testContract.unlock.call())
@@ -678,13 +678,13 @@ describe('Name', () =>
 					},
 				},
 			};
-			transaction = new TransactionBuilder({ provider })
+			transaction = new TransactionBuilder({ provider, allowImplicitFungibleTokenBurn: true })
 				.addInput(externalAuthNFTUTXO, nameContract.unlock.penaliseInvalidName(BigInt(1)))
 				.addInput(internalAuthNFTWithName, nameContract.unlock.penaliseInvalidName(BigInt(1)))
 				.addInput(pureBCHUTXO, testContract.unlock.call())
 				.addOutput({
 					to: aliceAddress,
-					amount: externalAuthNFTUTXO.satoshis + internalAuthNFTUTXO.satoshis + pureBCHUTXO.satoshis,
+					amount: externalAuthNFTUTXO.satoshis + internalAuthNFTUTXO.satoshis + pureBCHUTXO.satoshis - 5000n,
 				})
 				.addOutput({
 					to: aliceAddress,
@@ -713,7 +713,7 @@ describe('Name', () =>
 			};
 			provider.addUtxo(testContract.address, internalAuthNFTUTXOWithSpecial);
 
-			transaction = new TransactionBuilder({ provider })
+			transaction = new TransactionBuilder({ provider, allowImplicitFungibleTokenBurn: true })
 				.addInput(internalAuthNFTUTXOWithSpecial, testContract.unlock.call())
 				.addInput(externalAuthNFTUTXO, nameContract.unlock.penaliseInvalidName(BigInt(5)))
 				.addInput(pureBCHUTXO, testContract.unlock.call())
@@ -741,7 +741,7 @@ describe('Name', () =>
 			};
 			provider.addUtxo(testContract.address, internalAuthNFTUTXOWithSpecial);
 
-			transaction = new TransactionBuilder({ provider })
+			transaction = new TransactionBuilder({ provider, allowImplicitFungibleTokenBurn: true })
 				.addInput(externalAuthNFTUTXO, nameContract.unlock.penaliseInvalidName(BigInt(5)))
 				.addInput(internalAuthNFTUTXOWithSpecial, testContract.unlock.call())
 				.addInput(pureBCHUTXO, testContract.unlock.call())
@@ -778,13 +778,13 @@ describe('Name', () =>
 				},
 			};
 			provider.addUtxo(nameContract.address, internalAuthNFTUTXOWithName);
-			transaction = new TransactionBuilder({ provider })
+			transaction = new TransactionBuilder({ provider, allowImplicitFungibleTokenBurn: true })
 				.addInput(wrongCategoryUTXO, nameContract.unlock.penaliseInvalidName(BigInt(1)))
 				.addInput(internalAuthNFTUTXOWithName, nameContract.unlock.penaliseInvalidName(BigInt(1)))
 				.addInput(pureBCHUTXO, testContract.unlock.call())
-				.addOutput({
+				.addBchChangeOutputIfNeeded({
 					to: aliceAddress,
-					amount: wrongCategoryUTXO.satoshis + internalAuthNFTUTXOWithName.satoshis + pureBCHUTXO.satoshis,
+					feeRate: 1,
 				});
 			const txPromise = transaction.send();
 			await expect(txPromise).rejects.toThrow(FailedRequireError);
@@ -805,13 +805,13 @@ describe('Name', () =>
 				},
 			};
 			provider.addUtxo(aliceAddress, wrongCategoryUTXO);
-			transaction = new TransactionBuilder({ provider })
+			transaction = new TransactionBuilder({ provider, allowImplicitFungibleTokenBurn: true })
 				.addInput(externalAuthNFTUTXO, nameContract.unlock.penaliseInvalidName(BigInt(1)))
 				.addInput(wrongCategoryUTXO, nameContract.unlock.penaliseInvalidName(BigInt(1)))
 				.addInput(pureBCHUTXO, testContract.unlock.call())
-				.addOutput({
+				.addBchChangeOutputIfNeeded({
 					to: aliceAddress,
-					amount: externalAuthNFTUTXO.satoshis + wrongCategoryUTXO.satoshis + pureBCHUTXO.satoshis,
+					feeRate: 1,
 				});
 			const txPromise = transaction.send();
 			await expect(txPromise).rejects.toThrow(FailedRequireError);
@@ -844,13 +844,13 @@ describe('Name', () =>
 				},
 			};
 			provider.addUtxo(nameContract.address, internalAuthNFTUTXOWithName);
-			transaction = new TransactionBuilder({ provider })
+			transaction = new TransactionBuilder({ provider, allowImplicitFungibleTokenBurn: true })
 				.addInput(wrongCommitmentUTXO, nameContract.unlock.penaliseInvalidName(BigInt(1)))
 				.addInput(internalAuthNFTUTXOWithName, nameContract.unlock.penaliseInvalidName(BigInt(1)))
 				.addInput(pureBCHUTXO, testContract.unlock.call())
-				.addOutput({
+				.addBchChangeOutputIfNeeded({
 					to: aliceAddress,
-					amount: wrongCommitmentUTXO.satoshis + internalAuthNFTUTXOWithName.satoshis + pureBCHUTXO.satoshis,
+					feeRate: 1,
 				});
 			const txPromise = transaction.send();
 			await expect(txPromise).rejects.toThrow(FailedRequireError);
@@ -872,7 +872,7 @@ describe('Name', () =>
 					},
 				},
 			};
-			transaction = new TransactionBuilder({ provider })
+			transaction = new TransactionBuilder({ provider, allowImplicitFungibleTokenBurn: true })
 				.addInput(externalAuthNFTUTXO, nameContract.unlock.penaliseInvalidName(BigInt(5)))
 				.addInput(internalAuthNFTUTXOWithHyphen, nameContract.unlock.penaliseInvalidName(BigInt(5)))
 				.addInput(pureBCHUTXO, testContract.unlock.call())
@@ -895,7 +895,7 @@ describe('Name', () =>
 					},
 				},
 			};
-			transaction = new TransactionBuilder({ provider })
+			transaction = new TransactionBuilder({ provider, allowImplicitFungibleTokenBurn: true })
 				.addInput(externalAuthNFTUTXO, nameContract.unlock.penaliseInvalidName(BigInt(5)))
 				.addInput(internalAuthNFTUTXOWithLower, nameContract.unlock.penaliseInvalidName(BigInt(5)))
 				.addInput(pureBCHUTXO, testContract.unlock.call())
@@ -918,7 +918,7 @@ describe('Name', () =>
 					},
 				},
 			};
-			transaction = new TransactionBuilder({ provider })
+			transaction = new TransactionBuilder({ provider, allowImplicitFungibleTokenBurn: true })
 				.addInput(externalAuthNFTUTXO, nameContract.unlock.penaliseInvalidName(BigInt(5)))
 				.addInput(internalAuthNFTUTXOWithUpper, nameContract.unlock.penaliseInvalidName(BigInt(5)))
 				.addInput(pureBCHUTXO, testContract.unlock.call())
@@ -941,7 +941,7 @@ describe('Name', () =>
 					},
 				},
 			};
-			transaction = new TransactionBuilder({ provider })
+			transaction = new TransactionBuilder({ provider, allowImplicitFungibleTokenBurn: true })
 				.addInput(externalAuthNFTUTXO, nameContract.unlock.penaliseInvalidName(BigInt(5)))
 				.addInput(internalAuthNFTUTXOWithDigit, nameContract.unlock.penaliseInvalidName(BigInt(5)))
 				.addInput(pureBCHUTXO, testContract.unlock.call())
@@ -964,7 +964,7 @@ describe('Name', () =>
 					},
 				},
 			};
-			transaction = new TransactionBuilder({ provider })
+			transaction = new TransactionBuilder({ provider, allowImplicitFungibleTokenBurn: true })
 				.addInput(externalAuthNFTUTXO, nameContract.unlock.penaliseInvalidName(BigInt(5)))
 				.addInput(internalAuthNFTUTXOWithSpecial, nameContract.unlock.penaliseInvalidName(BigInt(5)))
 				.addInput(pureBCHUTXO, testContract.unlock.call())
@@ -987,7 +987,7 @@ describe('Name', () =>
 					},
 				},
 			};
-			transaction = new TransactionBuilder({ provider })
+			transaction = new TransactionBuilder({ provider, allowImplicitFungibleTokenBurn: true })
 				.addInput(externalAuthNFTUTXO, nameContract.unlock.penaliseInvalidName(BigInt(5)))
 				.addInput(internalAuthNFTUTXOWithSpecial, nameContract.unlock.penaliseInvalidName(BigInt(5)))
 				.addInput(pureBCHUTXO, testContract.unlock.call())
@@ -1010,7 +1010,7 @@ describe('Name', () =>
 					},
 				},
 			};
-			transaction = new TransactionBuilder({ provider })
+			transaction = new TransactionBuilder({ provider, allowImplicitFungibleTokenBurn: true })
 				.addInput(externalAuthNFTUTXO, nameContract.unlock.penaliseInvalidName(BigInt(5)))
 				.addInput(internalAuthNFTUTXOWithSpecial, nameContract.unlock.penaliseInvalidName(BigInt(5)))
 				.addInput(pureBCHUTXO, testContract.unlock.call())
@@ -1033,7 +1033,7 @@ describe('Name', () =>
 					},
 				},
 			};
-			transaction = new TransactionBuilder({ provider })
+			transaction = new TransactionBuilder({ provider, allowImplicitFungibleTokenBurn: true })
 				.addInput(externalAuthNFTUTXO, nameContract.unlock.penaliseInvalidName(BigInt(5)))
 				.addInput(internalAuthNFTUTXOWithSpecial, nameContract.unlock.penaliseInvalidName(BigInt(5)))
 				.addInput(pureBCHUTXO, testContract.unlock.call())
@@ -1056,7 +1056,7 @@ describe('Name', () =>
 					},
 				},
 			};
-			transaction = new TransactionBuilder({ provider })
+			transaction = new TransactionBuilder({ provider, allowImplicitFungibleTokenBurn: true })
 				.addInput(externalAuthNFTUTXO, nameContract.unlock.penaliseInvalidName(BigInt(5)))
 				.addInput(internalAuthNFTUTXOWithSpecial, nameContract.unlock.penaliseInvalidName(BigInt(5)))
 				.addInput(pureBCHUTXO, testContract.unlock.call())
@@ -1070,7 +1070,7 @@ describe('Name', () =>
 	{
 		it('should fail with invalid number of inputs', async () =>
 		{
-			transaction = new TransactionBuilder({ provider })
+			transaction = new TransactionBuilder({ provider, allowImplicitFungibleTokenBurn: true })
 				.addInput(externalAuthNFTUTXO, nameContract.unlock.resolveOwnerConflict())
 				.addInput(internalAuthNFTUTXO, nameContract.unlock.resolveOwnerConflict())
 				.addInput(newExternalAuthNFTUTXO, nameContract.unlock.resolveOwnerConflict())
@@ -1099,9 +1099,9 @@ describe('Name', () =>
 						},
 					},
 				})
-				.addOutput({
+				.addBchChangeOutputIfNeeded({
 					to: aliceAddress,
-					amount: pureBCHUTXO.satoshis,
+					feeRate: 1,
 				});
 			const txPromise = transaction.send();
 			await expect(txPromise).rejects.toThrow(FailedRequireError);
@@ -1110,7 +1110,7 @@ describe('Name', () =>
 
 		it('should fail with invalid number of outputs', async () =>
 		{
-			transaction = new TransactionBuilder({ provider })
+			transaction = new TransactionBuilder({ provider, allowImplicitFungibleTokenBurn: true })
 				.addInput(externalAuthNFTUTXO, nameContract.unlock.resolveOwnerConflict())
 				.addInput(internalAuthNFTUTXO, nameContract.unlock.resolveOwnerConflict())
 				.addInput(newExternalAuthNFTUTXO, nameContract.unlock.resolveOwnerConflict())
@@ -1142,7 +1142,7 @@ describe('Name', () =>
 				})
 				.addOutput({
 					to: aliceAddress,
-					amount: pureBCHUTXO.satoshis,
+					amount: pureBCHUTXO.satoshis - 2000n,
 				})
 				.addOutput({
 					to: aliceAddress,
@@ -1158,7 +1158,7 @@ describe('Name', () =>
 			const fakeContract = new Contract(artifacts, [], { provider });
 			const fakeUtxo: Utxo = { ...externalAuthNFTUTXO };
 			provider.addUtxo(fakeContract.address, fakeUtxo);
-			transaction = new TransactionBuilder({ provider })
+			transaction = new TransactionBuilder({ provider, allowImplicitFungibleTokenBurn: true })
 				.addInput(fakeUtxo, fakeContract.unlock.call())
 				.addInput(internalAuthNFTUTXO, nameContract.unlock.resolveOwnerConflict())
 				.addInput(newExternalAuthNFTUTXO, nameContract.unlock.resolveOwnerConflict())
@@ -1188,9 +1188,9 @@ describe('Name', () =>
 						},
 					},
 				})
-				.addOutput({
+				.addBchChangeOutputIfNeeded({
 					to: aliceAddress,
-					amount: pureBCHUTXO.satoshis,
+					feeRate: 1,
 				});
 			const txPromise = transaction.send();
 			await expect(txPromise).rejects.toThrow(FailedRequireError);
@@ -1202,7 +1202,7 @@ describe('Name', () =>
 			const fakeContract = new Contract(artifacts, [], { provider });
 			const fakeUtxo: Utxo = { ...internalAuthNFTUTXO };
 			provider.addUtxo(fakeContract.address, fakeUtxo);
-			transaction = new TransactionBuilder({ provider })
+			transaction = new TransactionBuilder({ provider, allowImplicitFungibleTokenBurn: true })
 				.addInput(externalAuthNFTUTXO, nameContract.unlock.resolveOwnerConflict())
 				.addInput(fakeUtxo, fakeContract.unlock.call())
 				.addInput(newExternalAuthNFTUTXO, nameContract.unlock.resolveOwnerConflict())
@@ -1232,9 +1232,9 @@ describe('Name', () =>
 						},
 					},
 				})
-				.addOutput({
+				.addBchChangeOutputIfNeeded({
 					to: aliceAddress,
-					amount: pureBCHUTXO.satoshis,
+					feeRate: 1,
 				});
 			const txPromise = transaction.send();
 			await expect(txPromise).rejects.toThrow(FailedRequireError);
@@ -1246,7 +1246,7 @@ describe('Name', () =>
 			const fakeContract = new Contract(artifacts, [], { provider });
 			const fakeUtxo: Utxo = { ...newExternalAuthNFTUTXO };
 			provider.addUtxo(fakeContract.address, fakeUtxo);
-			transaction = new TransactionBuilder({ provider })
+			transaction = new TransactionBuilder({ provider, allowImplicitFungibleTokenBurn: true })
 				.addInput(externalAuthNFTUTXO, nameContract.unlock.resolveOwnerConflict())
 				.addInput(internalAuthNFTUTXO, nameContract.unlock.resolveOwnerConflict())
 				.addInput(fakeUtxo, fakeContract.unlock.call())
@@ -1276,9 +1276,9 @@ describe('Name', () =>
 						},
 					},
 				})
-				.addOutput({
+				.addBchChangeOutputIfNeeded({
 					to: aliceAddress,
-					amount: pureBCHUTXO.satoshis,
+					feeRate: 1,
 				});
 			const txPromise = transaction.send();
 			await expect(txPromise).rejects.toThrow(FailedRequireError);
@@ -1290,7 +1290,7 @@ describe('Name', () =>
 			const fakeContract = new Contract(artifacts, [], { provider });
 			const fakeUtxo: Utxo = { ...newInternalAuthNFTUTXO };
 			provider.addUtxo(fakeContract.address, fakeUtxo);
-			transaction = new TransactionBuilder({ provider })
+			transaction = new TransactionBuilder({ provider, allowImplicitFungibleTokenBurn: true })
 				.addInput(externalAuthNFTUTXO, nameContract.unlock.resolveOwnerConflict())
 				.addInput(internalAuthNFTUTXO, nameContract.unlock.resolveOwnerConflict())
 				.addInput(newExternalAuthNFTUTXO, nameContract.unlock.resolveOwnerConflict())
@@ -1320,9 +1320,9 @@ describe('Name', () =>
 						},
 					},
 				})
-				.addOutput({
+				.addBchChangeOutputIfNeeded({
 					to: aliceAddress,
-					amount: pureBCHUTXO.satoshis,
+					feeRate: 1,
 				});
 			const txPromise = transaction.send();
 			await expect(txPromise).rejects.toThrow(FailedRequireError);
@@ -1332,7 +1332,7 @@ describe('Name', () =>
 		it('should fail if output 0 locking bytecode does not match contract', async () =>
 		{
 			const fakeContract = new Contract(artifacts, [], { provider });
-			transaction = new TransactionBuilder({ provider })
+			transaction = new TransactionBuilder({ provider, allowImplicitFungibleTokenBurn: true })
 				.addInput(externalAuthNFTUTXO, nameContract.unlock.resolveOwnerConflict())
 				.addInput(internalAuthNFTUTXO, nameContract.unlock.resolveOwnerConflict())
 				.addInput(newExternalAuthNFTUTXO, nameContract.unlock.resolveOwnerConflict())
@@ -1362,9 +1362,9 @@ describe('Name', () =>
 						},
 					},
 				})
-				.addOutput({
+				.addBchChangeOutputIfNeeded({
 					to: aliceAddress,
-					amount: pureBCHUTXO.satoshis,
+					feeRate: 1,
 				});
 			const txPromise = transaction.send();
 			await expect(txPromise).rejects.toThrow(FailedRequireError);
@@ -1374,7 +1374,7 @@ describe('Name', () =>
 		it('should fail if output 1 locking bytecode does not match contract', async () =>
 		{
 			const fakeContract = new Contract(artifacts, [], { provider });
-			transaction = new TransactionBuilder({ provider })
+			transaction = new TransactionBuilder({ provider, allowImplicitFungibleTokenBurn: true })
 				.addInput(externalAuthNFTUTXO, nameContract.unlock.resolveOwnerConflict())
 				.addInput(internalAuthNFTUTXO, nameContract.unlock.resolveOwnerConflict())
 				.addInput(newExternalAuthNFTUTXO, nameContract.unlock.resolveOwnerConflict())
@@ -1404,9 +1404,9 @@ describe('Name', () =>
 						},
 					},
 				})
-				.addOutput({
+				.addBchChangeOutputIfNeeded({
 					to: aliceAddress,
-					amount: pureBCHUTXO.satoshis,
+					feeRate: 1,
 				});
 			const txPromise = transaction.send();
 			await expect(txPromise).rejects.toThrow(FailedRequireError);
@@ -1415,7 +1415,7 @@ describe('Name', () =>
 
 		it('should fail if input 0 nftCommitment does not match output 0 nftCommitment', async () =>
 		{
-			transaction = new TransactionBuilder({ provider })
+			transaction = new TransactionBuilder({ provider, allowImplicitFungibleTokenBurn: true })
 				.addInput(externalAuthNFTUTXO, nameContract.unlock.resolveOwnerConflict())
 				.addInput(internalAuthNFTUTXO, nameContract.unlock.resolveOwnerConflict())
 				.addInput(newExternalAuthNFTUTXO, nameContract.unlock.resolveOwnerConflict())
@@ -1445,9 +1445,9 @@ describe('Name', () =>
 						},
 					},
 				})
-				.addOutput({
+				.addBchChangeOutputIfNeeded({
 					to: aliceAddress,
-					amount: pureBCHUTXO.satoshis,
+					feeRate: 1,
 				});
 			const txPromise = transaction.send();
 			await expect(txPromise).rejects.toThrow(FailedRequireError);
@@ -1456,7 +1456,7 @@ describe('Name', () =>
 
 		it('should fail if input 2 nftCommitment does not match output 0 nftCommitment', async () =>
 		{
-			transaction = new TransactionBuilder({ provider })
+			transaction = new TransactionBuilder({ provider, allowImplicitFungibleTokenBurn: true })
 				.addInput(externalAuthNFTUTXO, nameContract.unlock.resolveOwnerConflict())
 				.addInput(internalAuthNFTUTXO, nameContract.unlock.resolveOwnerConflict())
 				.addInput(newExternalAuthNFTUTXO, nameContract.unlock.resolveOwnerConflict())
@@ -1486,9 +1486,9 @@ describe('Name', () =>
 						},
 					},
 				})
-				.addOutput({
+				.addBchChangeOutputIfNeeded({
 					to: aliceAddress,
-					amount: pureBCHUTXO.satoshis,
+					feeRate: 1,
 				});
 			const txPromise = transaction.send();
 			await expect(txPromise).rejects.toThrow(FailedRequireError);
@@ -1509,7 +1509,7 @@ describe('Name', () =>
 				},
 			};
 			provider.addUtxo(nameContract.address, wrongCommitmentUtxo);
-			transaction = new TransactionBuilder({ provider })
+			transaction = new TransactionBuilder({ provider, allowImplicitFungibleTokenBurn: true })
 				.addInput(wrongCommitmentUtxo, nameContract.unlock.resolveOwnerConflict())
 				.addInput(internalAuthNFTUTXO, nameContract.unlock.resolveOwnerConflict())
 				.addInput(newExternalAuthNFTUTXO, nameContract.unlock.resolveOwnerConflict())
@@ -1539,9 +1539,9 @@ describe('Name', () =>
 						},
 					},
 				})
-				.addOutput({
+				.addBchChangeOutputIfNeeded({
 					to: aliceAddress,
-					amount: pureBCHUTXO.satoshis,
+					feeRate: 1,
 				});
 			const txPromise = transaction.send();
 			await expect(txPromise).rejects.toThrow(FailedRequireError);
@@ -1562,7 +1562,7 @@ describe('Name', () =>
 				},
 			};
 			provider.addUtxo(nameContract.address, wrongCommitmentUtxo);
-			transaction = new TransactionBuilder({ provider })
+			transaction = new TransactionBuilder({ provider, allowImplicitFungibleTokenBurn: true })
 				.addInput(externalAuthNFTUTXO, nameContract.unlock.resolveOwnerConflict())
 				.addInput(internalAuthNFTUTXO, nameContract.unlock.resolveOwnerConflict())
 				.addInput(wrongCommitmentUtxo, nameContract.unlock.resolveOwnerConflict())
@@ -1592,9 +1592,9 @@ describe('Name', () =>
 						},
 					},
 				})
-				.addOutput({
+				.addBchChangeOutputIfNeeded({
 					to: aliceAddress,
-					amount: pureBCHUTXO.satoshis,
+					feeRate: 1,
 				});
 			const txPromise = transaction.send();
 			await expect(txPromise).rejects.toThrow(FailedRequireError);
@@ -1603,7 +1603,7 @@ describe('Name', () =>
 
 		it('should fail if output 0 valid external auth NFT does not have empty commitment', async () =>
 		{
-			transaction = new TransactionBuilder({ provider })
+			transaction = new TransactionBuilder({ provider, allowImplicitFungibleTokenBurn: true })
 				.addInput(externalAuthNFTUTXO, nameContract.unlock.resolveOwnerConflict())
 				.addInput(internalAuthNFTUTXO, nameContract.unlock.resolveOwnerConflict())
 				.addInput(newExternalAuthNFTUTXO, nameContract.unlock.resolveOwnerConflict())
@@ -1633,9 +1633,9 @@ describe('Name', () =>
 						},
 					},
 				})
-				.addOutput({
+				.addBchChangeOutputIfNeeded({
 					to: aliceAddress,
-					amount: pureBCHUTXO.satoshis,
+					feeRate: 1,
 				});
 			const txPromise = transaction.send();
 			await expect(txPromise).rejects.toThrow(FailedRequireError);
@@ -1644,7 +1644,7 @@ describe('Name', () =>
 
 		it('should fail if output 1 valid internal auth NFT must match input 1', async () =>
 		{
-			transaction = new TransactionBuilder({ provider })
+			transaction = new TransactionBuilder({ provider, allowImplicitFungibleTokenBurn: true })
 				.addInput(externalAuthNFTUTXO, nameContract.unlock.resolveOwnerConflict())
 				.addInput(internalAuthNFTUTXO, nameContract.unlock.resolveOwnerConflict())
 				.addInput(newExternalAuthNFTUTXO, nameContract.unlock.resolveOwnerConflict())
@@ -1674,9 +1674,9 @@ describe('Name', () =>
 						},
 					},
 				})
-				.addOutput({
+				.addBchChangeOutputIfNeeded({
 					to: aliceAddress,
-					amount: pureBCHUTXO.satoshis,
+					feeRate: 1,
 				});
 			const txPromise = transaction.send();
 			await expect(txPromise).rejects.toThrow(FailedRequireError);
@@ -1685,7 +1685,7 @@ describe('Name', () =>
 
 		it('should fail if output 2 valid external auth NFT does not have empty commitment', async () =>
 		{
-			transaction = new TransactionBuilder({ provider })
+			transaction = new TransactionBuilder({ provider, allowImplicitFungibleTokenBurn: true })
 				.addInput(externalAuthNFTUTXO, nameContract.unlock.resolveOwnerConflict())
 				.addInput(internalAuthNFTUTXO, nameContract.unlock.resolveOwnerConflict())
 				.addInput(newExternalAuthNFTUTXO, nameContract.unlock.resolveOwnerConflict())
@@ -1756,7 +1756,7 @@ describe('Name', () =>
 					},
 				},
 			};
-			transaction = new TransactionBuilder({ provider })
+			transaction = new TransactionBuilder({ provider, allowImplicitFungibleTokenBurn: true })
 				.addInput(externalAuthNFTUTXO, nameContract.unlock.resolveOwnerConflict())
 				.addInput(highRegInternalAuth, nameContract.unlock.resolveOwnerConflict())
 				.addInput(newExternalAuthNFTUTXO, nameContract.unlock.resolveOwnerConflict())
@@ -1786,9 +1786,9 @@ describe('Name', () =>
 						},
 					},
 				})
-				.addOutput({
+				.addBchChangeOutputIfNeeded({
 					to: aliceAddress,
-					amount: pureBCHUTXO.satoshis,
+					feeRate: 1,
 				});
 			const txPromise = transaction.send();
 			await expect(txPromise).rejects.toThrow(FailedRequireError);
@@ -1797,7 +1797,7 @@ describe('Name', () =>
 
 		it('should pass with all correct inputs/outputs', async () =>
 		{
-			transaction = new TransactionBuilder({ provider })
+			transaction = new TransactionBuilder({ provider, allowImplicitFungibleTokenBurn: true })
 				.addInput(externalAuthNFTUTXO, nameContract.unlock.resolveOwnerConflict())
 				.addInput(internalAuthNFTUTXO, nameContract.unlock.resolveOwnerConflict())
 				.addInput(newExternalAuthNFTUTXO, nameContract.unlock.resolveOwnerConflict())
@@ -1827,9 +1827,9 @@ describe('Name', () =>
 						},
 					},
 				})
-				.addOutput({
+				.addBchChangeOutputIfNeeded({
 					to: aliceAddress,
-					amount: pureBCHUTXO.satoshis,
+					feeRate: 1,
 				});
 			await expect(transaction.send()).resolves.toBeDefined();
 		});
@@ -1850,7 +1850,7 @@ describe('Name', () =>
 
 			provider.addUtxo(nameContract.tokenAddress, fakeBchUtxo);
 
-			transaction = new TransactionBuilder({ provider })
+			transaction = new TransactionBuilder({ provider, allowImplicitFungibleTokenBurn: true })
 				.addInput(externalAuthNFTUTXO, nameContract.unlock.resolveOwnerConflict())
 				.addInput(internalAuthNFTUTXO, nameContract.unlock.resolveOwnerConflict())
 				.addInput(newExternalAuthNFTUTXO, nameContract.unlock.resolveOwnerConflict())
@@ -1880,9 +1880,9 @@ describe('Name', () =>
 						},
 					},
 				})
-				.addOutput({
+				.addBchChangeOutputIfNeeded({
 					to: aliceAddress,
-					amount: pureBCHUTXO.satoshis,
+					feeRate: 1,
 				});
 			const txPromise = transaction.send();
 			await expect(txPromise).rejects.toThrow(FailedRequireError);
@@ -1904,7 +1904,7 @@ describe('Name', () =>
 			};
 			provider.addUtxo(nameContract.tokenAddress, fakeBchUtxo);
 
-			transaction = new TransactionBuilder({ provider })
+			transaction = new TransactionBuilder({ provider, allowImplicitFungibleTokenBurn: true })
 				.addInput(externalAuthNFTUTXO, nameContract.unlock.resolveOwnerConflict())
 				.addInput(internalAuthNFTUTXO, nameContract.unlock.resolveOwnerConflict())
 				.addInput(newExternalAuthNFTUTXO, nameContract.unlock.resolveOwnerConflict())
@@ -1936,7 +1936,7 @@ describe('Name', () =>
 				})
 				.addOutput({
 					to: aliceTokenAddress,
-					amount: fakeBchUtxo.satoshis,
+					amount: fakeBchUtxo.satoshis - 2000n,
 					token: {
 						category: fakeBchUtxo.token!.category,
 						amount: fakeBchUtxo.token!.amount,
@@ -1958,10 +1958,10 @@ describe('Name', () =>
 
 		it('should fail with invalid number of inputs', async () =>
 		{
-			transaction = new TransactionBuilder({ provider })
+			transaction = new TransactionBuilder({ provider, allowImplicitFungibleTokenBurn: true })
 				.addInput(externalAuthNFTUTXO, nameContract.unlock.burn())
 				.addInput(internalAuthNFTUTXO, nameContract.unlock.burn())
-				.addOutput({ to: aliceAddress, amount: pureBCHUTXO.satoshis });
+				.addBchChangeOutputIfNeeded({ to: aliceAddress, feeRate: 1 });
 			const txPromise = transaction.send();
 			await expect(txPromise).rejects.toThrow(FailedRequireError);
 			await expect(txPromise).rejects.toThrow('Transaction: must have exactly 3 inputs');
@@ -1969,11 +1969,14 @@ describe('Name', () =>
 
 		it('should fail with invalid number of outputs', async () =>
 		{
-			transaction = new TransactionBuilder({ provider })
+			transaction = new TransactionBuilder({ provider, allowImplicitFungibleTokenBurn: true })
 				.addInput(externalAuthNFTUTXO, nameContract.unlock.burn())
 				.addInput(internalAuthNFTUTXO, nameContract.unlock.burn())
 				.addInput(pureBCHUTXO, testContract.unlock.call())
-				.addOutput({ to: aliceAddress, amount: pureBCHUTXO.satoshis })
+				.addOutput({
+					to: aliceAddress,
+					amount: externalAuthNFTUTXO.satoshis + internalAuthNFTUTXO.satoshis + pureBCHUTXO.satoshis - 5000n,
+				})
 				.addOutput({ to: aliceAddress, amount: BigInt(1000) });
 			const txPromise = transaction.send();
 			await expect(txPromise).rejects.toThrow(FailedRequireError);
@@ -1982,11 +1985,11 @@ describe('Name', () =>
 
 		it('should fail if sequence number is wrong for pure BCH', async () =>
 		{
-			transaction = new TransactionBuilder({ provider })
+			transaction = new TransactionBuilder({ provider, allowImplicitFungibleTokenBurn: true })
 				.addInput(externalAuthNFTUTXO, nameContract.unlock.burn())
 				.addInput(internalAuthNFTUTXO, nameContract.unlock.burn(), { sequence: 419405 })
 				.addInput(pureBCHUTXO, testContract.unlock.call())
-				.addOutput({ to: aliceAddress, amount: pureBCHUTXO.satoshis });
+				.addBchChangeOutputIfNeeded({ to: aliceAddress, feeRate: 1 });
 			const txPromise = transaction.send();
 			await expect(txPromise).rejects.toThrow(FailedRequireError);
 			await expect(txPromise).rejects.toThrow('Input 1: internal auth NFT sequence number must equal inactivity expiry time');
@@ -2007,11 +2010,11 @@ describe('Name', () =>
 			};
 			provider.addUtxo(aliceAddress, ownershipWithDifferentCategory);
 
-			transaction = new TransactionBuilder({ provider })
+			transaction = new TransactionBuilder({ provider, allowImplicitFungibleTokenBurn: true })
 				.addInput(externalAuthNFTUTXO, nameContract.unlock.burn())
 				.addInput(internalAuthNFTUTXO, nameContract.unlock.burn())
 				.addInput(ownershipWithDifferentCategory, aliceTemplate.unlockP2PKH())
-				.addOutput({ to: aliceAddress, amount: pureBCHUTXO.satoshis });
+				.addBchChangeOutputIfNeeded({ to: aliceAddress, feeRate: 1 });
 			const txPromise = transaction.send();
 			await expect(txPromise).rejects.toThrow(FailedRequireError);
 			await expect(txPromise).rejects.toThrow('Input 2: name ownership NFT token category must match name category');
@@ -2032,11 +2035,11 @@ describe('Name', () =>
 			};
 			provider.addUtxo(nameContract.address, utxoWithDifferentRegId);
 
-			transaction = new TransactionBuilder({ provider })
+			transaction = new TransactionBuilder({ provider, allowImplicitFungibleTokenBurn: true })
 				.addInput(externalAuthNFTUTXO, nameContract.unlock.burn())
 				.addInput(utxoWithDifferentRegId, nameContract.unlock.burn())
 				.addInput(ownershipNFTUTXO, aliceTemplate.unlockP2PKH())
-				.addOutput({ to: aliceAddress, amount: pureBCHUTXO.satoshis });
+				.addBchChangeOutputIfNeeded({ to: aliceAddress, feeRate: 1 });
 			const txPromise = transaction.send();
 			await expect(txPromise).rejects.toThrow(FailedRequireError);
 			await expect(txPromise).rejects.toThrow('Input 2: name ownership NFT registration ID must match input 1 commitment');
@@ -2057,11 +2060,11 @@ describe('Name', () =>
 			};
 			provider.addUtxo(testContract.address, utxoFromOtherContract);
 
-			transaction = new TransactionBuilder({ provider })
+			transaction = new TransactionBuilder({ provider, allowImplicitFungibleTokenBurn: true })
 				.addInput(utxoFromOtherContract, testContract.unlock.call())
 				.addInput(internalAuthNFTUTXO, nameContract.unlock.burn())
 				.addInput(ownershipNFTUTXO, aliceTemplate.unlockP2PKH())
-				.addOutput({ to: aliceAddress, amount: pureBCHUTXO.satoshis });
+				.addBchChangeOutputIfNeeded({ to: aliceAddress, feeRate: 1 });
 			const txPromise = transaction.send();
 			await expect(txPromise).rejects.toThrow(FailedRequireError);
 			await expect(txPromise).rejects.toThrow('Input 0: external auth NFT locking bytecode must match name contract');
@@ -2082,11 +2085,11 @@ describe('Name', () =>
 			};
 			provider.addUtxo(testContract.address, utxoFromOtherContract);
 
-			transaction = new TransactionBuilder({ provider })
+			transaction = new TransactionBuilder({ provider, allowImplicitFungibleTokenBurn: true })
 				.addInput(externalAuthNFTUTXO, nameContract.unlock.burn())
 				.addInput(utxoFromOtherContract, testContract.unlock.call())
 				.addInput(ownershipNFTUTXO, aliceTemplate.unlockP2PKH())
-				.addOutput({ to: aliceAddress, amount: pureBCHUTXO.satoshis });
+				.addBchChangeOutputIfNeeded({ to: aliceAddress, feeRate: 1 });
 			const txPromise = transaction.send();
 			await expect(txPromise).rejects.toThrow(FailedRequireError);
 			await expect(txPromise).rejects.toThrow('Input 1: internal auth NFT locking bytecode must match name contract');
@@ -2106,11 +2109,11 @@ describe('Name', () =>
 				},
 			};
 			provider.addUtxo(nameContract.address, wrongCommitment);
-			transaction = new TransactionBuilder({ provider })
+			transaction = new TransactionBuilder({ provider, allowImplicitFungibleTokenBurn: true })
 				.addInput(wrongCommitment, nameContract.unlock.burn())
 				.addInput(internalAuthNFTUTXO, nameContract.unlock.burn())
 				.addInput(ownershipNFTUTXO, aliceTemplate.unlockP2PKH())
-				.addOutput({ to: aliceAddress, amount: pureBCHUTXO.satoshis });
+				.addBchChangeOutputIfNeeded({ to: aliceAddress, feeRate: 1 });
 			const txPromise = transaction.send();
 			await expect(txPromise).rejects.toThrow(FailedRequireError);
 			await expect(txPromise).rejects.toThrow('Input 0: external auth NFT must have empty commitment');
@@ -2129,11 +2132,11 @@ describe('Name', () =>
 					},
 				},
 			};
-			transaction = new TransactionBuilder({ provider })
+			transaction = new TransactionBuilder({ provider, allowImplicitFungibleTokenBurn: true })
 				.addInput(wrongCategory, nameContract.unlock.burn())
 				.addInput(internalAuthNFTUTXO, nameContract.unlock.burn())
 				.addInput(ownershipNFTUTXO, aliceTemplate.unlockP2PKH())
-				.addOutput({ to: aliceAddress, amount: pureBCHUTXO.satoshis });
+				.addBchChangeOutputIfNeeded({ to: aliceAddress, feeRate: 1 });
 			const txPromise = transaction.send();
 			await expect(txPromise).rejects.toThrow(FailedRequireError);
 			await expect(txPromise).rejects.toThrow('Input 0: external auth NFT token category must match name category');
@@ -2152,11 +2155,11 @@ describe('Name', () =>
 					},
 				},
 			};
-			transaction = new TransactionBuilder({ provider })
+			transaction = new TransactionBuilder({ provider, allowImplicitFungibleTokenBurn: true })
 				.addInput(externalAuthNFTUTXO, nameContract.unlock.burn())
 				.addInput(wrongCategory, nameContract.unlock.burn())
 				.addInput(ownershipNFTUTXO, aliceTemplate.unlockP2PKH())
-				.addOutput({ to: aliceAddress, amount: pureBCHUTXO.satoshis });
+				.addBchChangeOutputIfNeeded({ to: aliceAddress, feeRate: 1 });
 			const txPromise = transaction.send();
 			await expect(txPromise).rejects.toThrow(FailedRequireError);
 			await expect(txPromise).rejects.toThrow('Input 1: internal auth NFT token category must match name category');
@@ -2175,13 +2178,13 @@ describe('Name', () =>
 					},
 				},
 			};
-			transaction = new TransactionBuilder({ provider })
+			transaction = new TransactionBuilder({ provider, allowImplicitFungibleTokenBurn: true })
 				.addInput(externalAuthNFTUTXO, nameContract.unlock.burn())
 				.addInput(internalAuthNFTUTXO, nameContract.unlock.burn())
 				.addInput(ownershipNFTUTXO, aliceTemplate.unlockP2PKH())
 				.addOutput({
 					to: aliceTokenAddress,
-					amount: fakeBchUtxo.satoshis,
+					amount: externalAuthNFTUTXO.satoshis + internalAuthNFTUTXO.satoshis + ownershipNFTUTXO.satoshis - 2000n,
 					token: {
 						category: fakeBchUtxo.token!.category,
 						amount: fakeBchUtxo.token!.amount,

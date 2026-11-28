@@ -7,7 +7,7 @@ import artifacts from '../artifacts.js';
 
 describe('Registry', () =>
 {
-	const provider = new MockNetworkProvider();
+	const provider = new MockNetworkProvider({ updateUtxoSet: false });
 	const registryContract = new Contract(BitCANNArtifacts.Registry, [ reversedNameTokenCategory ], { provider });
 	const auctionContract = new Contract(BitCANNArtifacts.Auction, [ ], { provider });
 	const testContract = new Contract(artifacts, [], { provider });
@@ -118,7 +118,7 @@ describe('Registry', () =>
 	it('should fail when sending authorizedThreadNFT to any other address than registry contract', async () =>
 	{
 		// Construct the transaction using the TransactionBuilder
-		transaction = new TransactionBuilder({ provider })
+		transaction = new TransactionBuilder({ provider, allowImplicitFungibleTokenBurn: true })
 			.addInput(threadNFTUTXO, registryContract.unlock.call())
 			.addInput(authorizedContractUTXO, auctionContract.unlock.call(nameBin))
 			.addInput(registrationCounterUTXO, registryContract.unlock.call())
@@ -173,7 +173,7 @@ describe('Registry', () =>
 	it('should fail when using incorrect token category from registry contract', async () =>
 	{
 		// Construct the transaction using the TransactionBuilder
-		transaction = new TransactionBuilder({ provider })
+		transaction = new TransactionBuilder({ provider, allowImplicitFungibleTokenBurn: true })
 			.addInput(invalidThreadNFTUTXO, registryContract.unlock.call())
 			.addInput(authorizedContractUTXO, auctionContract.unlock.call(nameBin))
 			.addInput(registrationCounterUTXO, registryContract.unlock.call())
@@ -228,7 +228,7 @@ describe('Registry', () =>
 	it('should fail when sending incorrect amount to authorizedThreadNFT from registry contract', async () =>
 	{
 		// Construct the transaction using the TransactionBuilder
-		transaction = new TransactionBuilder({ provider })
+		transaction = new TransactionBuilder({ provider, allowImplicitFungibleTokenBurn: true })
 			.addInput(threadNFTUTXO, registryContract.unlock.call())
 			.addInput(authorizedContractUTXO, auctionContract.unlock.call(nameBin))
 			.addInput(registrationCounterUTXO, registryContract.unlock.call())
@@ -283,7 +283,7 @@ describe('Registry', () =>
 	it('should fail when trying to change nft commitment of 0th output', async () =>
 	{
 		// Construct the transaction using the TransactionBuilder
-		transaction = new TransactionBuilder({ provider })
+		transaction = new TransactionBuilder({ provider, allowImplicitFungibleTokenBurn: true })
 			.addInput(threadNFTUTXO, registryContract.unlock.call())
 			.addInput(authorizedContractUTXO, auctionContract.unlock.call(nameBin))
 			.addInput(registrationCounterUTXO, registryContract.unlock.call())
@@ -341,7 +341,7 @@ describe('Registry', () =>
 		provider.addUtxo(testContract.address, authorizedContractUTXO);
 
 		// Construct the transaction using the TransactionBuilder
-		transaction = new TransactionBuilder({ provider })
+		transaction = new TransactionBuilder({ provider, allowImplicitFungibleTokenBurn: true })
 			.addInput(threadNFTUTXO, registryContract.unlock.call())
 			.addInput(authorizedContractUTXO, testContract.unlock.call())
 			.addInput(registrationCounterUTXO, registryContract.unlock.call())
@@ -396,7 +396,7 @@ describe('Registry', () =>
 	it('should fail with invalid active input index for auction contract', async () =>
 	{
 		// Construct the transaction using the TransactionBuilder
-		transaction = new TransactionBuilder({ provider })
+		transaction = new TransactionBuilder({ provider, allowImplicitFungibleTokenBurn: true })
 			.addInput(threadNFTUTXO, registryContract.unlock.call())
 			.addInput(registrationCounterUTXO, registryContract.unlock.call())
 			.addInput(authorizedContractUTXO, auctionContract.unlock.call(nameBin))

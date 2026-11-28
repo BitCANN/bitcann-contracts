@@ -7,7 +7,7 @@ import artifacts from '../artifacts.js';
 
 describe('OwnershipGuard', () =>
 {
-	const provider = new MockNetworkProvider();
+	const provider = new MockNetworkProvider({ updateUtxoSet: false });
 	const registryContract = new Contract(BitCANNArtifacts.Registry, [ reversedNameTokenCategory ], { provider });
 
 	// Get the domain partial bytecode for the OwnershipGuard contract
@@ -119,7 +119,7 @@ describe('OwnershipGuard', () =>
 	it('should fail with invalid number of inputs', async () =>
 	{
 		// Construct the transaction using the TransactionBuilder with 5 inputs instead of 4
-		transaction = new TransactionBuilder({ provider })
+		transaction = new TransactionBuilder({ provider, allowImplicitFungibleTokenBurn: true })
 			.addInput(threadNFTUTXO, registryContract.unlock.call())
 			.addInput(ownershipGuardUTXO, ownershipGuardContract.unlock.call())
 			.addInput(externalAuthNFTUTXO, nameContract.unlock.useAuth(2n))
@@ -153,9 +153,9 @@ describe('OwnershipGuard', () =>
 					},
 				},
 			})
-			.addOutput({
+			.addBchChangeOutputIfNeeded({
 				to: aliceAddress,
-				amount: auctionNFTUTXO.satoshis,
+				feeRate: 1,
 			});
 
 		const txPromise = transaction.send();
@@ -167,7 +167,7 @@ describe('OwnershipGuard', () =>
 	it('should fail with invalid number of outputs', async () =>
 	{
 		// Construct the transaction using the TransactionBuilder with 5 outputs instead of 4
-		transaction = new TransactionBuilder({ provider })
+		transaction = new TransactionBuilder({ provider, allowImplicitFungibleTokenBurn: true })
 			.addInput(threadNFTUTXO, registryContract.unlock.call())
 			.addInput(ownershipGuardUTXO, ownershipGuardContract.unlock.call())
 			.addInput(externalAuthNFTUTXO, nameContract.unlock.useAuth(2n))
@@ -202,7 +202,7 @@ describe('OwnershipGuard', () =>
 			})
 			.addOutput({
 				to: aliceAddress,
-				amount: auctionNFTUTXO.satoshis,
+				amount: auctionNFTUTXO.satoshis - 5000n,
 			})
 			.addOutput({
 				to: aliceAddress,
@@ -218,7 +218,7 @@ describe('OwnershipGuard', () =>
 	it('should fail when contract is not used at input index 1', async () =>
 	{
 		// Construct the transaction using the TransactionBuilder with contract at input 0 instead of 1
-		transaction = new TransactionBuilder({ provider })
+		transaction = new TransactionBuilder({ provider, allowImplicitFungibleTokenBurn: true })
 			.addInput(ownershipGuardUTXO, ownershipGuardContract.unlock.call())
 			.addInput(threadNFTUTXO, registryContract.unlock.call())
 			.addInput(externalAuthNFTUTXO, nameContract.unlock.useAuth(2n))
@@ -251,9 +251,9 @@ describe('OwnershipGuard', () =>
 					},
 				},
 			})
-			.addOutput({
+			.addBchChangeOutputIfNeeded({
 				to: aliceAddress,
-				amount: auctionNFTUTXO.satoshis,
+				feeRate: 1,
 			});
 
 		const txPromise = transaction.send();
@@ -264,7 +264,7 @@ describe('OwnershipGuard', () =>
 
 	it('should fail when output 1 has token category', async () =>
 	{
-		transaction = new TransactionBuilder({ provider })
+		transaction = new TransactionBuilder({ provider, allowImplicitFungibleTokenBurn: true })
 			.addInput(threadNFTUTXO, registryContract.unlock.call())
 			.addInput(ownershipGuardUTXO, ownershipGuardContract.unlock.call())
 			.addInput(externalAuthNFTUTXO, nameContract.unlock.useAuth(2n))
@@ -305,9 +305,9 @@ describe('OwnershipGuard', () =>
 					},
 				},
 			})
-			.addOutput({
+			.addBchChangeOutputIfNeeded({
 				to: aliceAddress,
-				amount: auctionNFTUTXO.satoshis,
+				feeRate: 1,
 			});
 
 		const txPromise = transaction.send();
@@ -318,7 +318,7 @@ describe('OwnershipGuard', () =>
 
 	it('should fail when output 1 locking bytecode does not match input 1', async () =>
 	{
-		transaction = new TransactionBuilder({ provider })
+		transaction = new TransactionBuilder({ provider, allowImplicitFungibleTokenBurn: true })
 			.addInput(threadNFTUTXO, registryContract.unlock.call())
 			.addInput(ownershipGuardUTXO, ownershipGuardContract.unlock.call())
 			.addInput(externalAuthNFTUTXO, nameContract.unlock.useAuth(2n))
@@ -351,9 +351,9 @@ describe('OwnershipGuard', () =>
 					},
 				},
 			})
-			.addOutput({
+			.addBchChangeOutputIfNeeded({
 				to: aliceAddress,
-				amount: auctionNFTUTXO.satoshis,
+				feeRate: 1,
 			});
 
 		const txPromise = transaction.send();
@@ -379,7 +379,7 @@ describe('OwnershipGuard', () =>
 
 		provider.addUtxo(testContract.address, differentAuctionNFTUTXO);
 
-		transaction = new TransactionBuilder({ provider })
+		transaction = new TransactionBuilder({ provider, allowImplicitFungibleTokenBurn: true })
 			.addInput(threadNFTUTXO, registryContract.unlock.call())
 			.addInput(ownershipGuardUTXO, ownershipGuardContract.unlock.call())
 			.addInput(externalAuthNFTUTXO, nameContract.unlock.useAuth(2n))
@@ -412,9 +412,9 @@ describe('OwnershipGuard', () =>
 					},
 				},
 			})
-			.addOutput({
+			.addBchChangeOutputIfNeeded({
 				to: aliceAddress,
-				amount: differentAuctionNFTUTXO.satoshis,
+				feeRate: 1,
 			});
 
 		const txPromise = transaction.send();
@@ -440,7 +440,7 @@ describe('OwnershipGuard', () =>
 
 		provider.addUtxo(nameContract.address, invalidExternalAuthNFTUTXO);
 
-		transaction = new TransactionBuilder({ provider })
+		transaction = new TransactionBuilder({ provider, allowImplicitFungibleTokenBurn: true })
 			.addInput(threadNFTUTXO, registryContract.unlock.call())
 			.addInput(ownershipGuardUTXO, ownershipGuardContract.unlock.call())
 			.addInput(invalidExternalAuthNFTUTXO, nameContract.unlock.useAuth(2n))
@@ -473,9 +473,9 @@ describe('OwnershipGuard', () =>
 					},
 				},
 			})
-			.addOutput({
+			.addBchChangeOutputIfNeeded({
 				to: aliceAddress,
-				amount: auctionNFTUTXO.satoshis,
+				feeRate: 1,
 			});
 
 		const txPromise = transaction.send();
@@ -486,7 +486,7 @@ describe('OwnershipGuard', () =>
 
 	it('should fail when output 2 token category does not match registry', async () =>
 	{
-		transaction = new TransactionBuilder({ provider })
+		transaction = new TransactionBuilder({ provider, allowImplicitFungibleTokenBurn: true })
 			.addInput(threadNFTUTXO, registryContract.unlock.call())
 			.addInput(ownershipGuardUTXO, ownershipGuardContract.unlock.call())
 			.addInput(externalAuthNFTUTXO, nameContract.unlock.useAuth(2n))
@@ -519,9 +519,9 @@ describe('OwnershipGuard', () =>
 					},
 				},
 			})
-			.addOutput({
+			.addBchChangeOutputIfNeeded({
 				to: aliceAddress,
-				amount: auctionNFTUTXO.satoshis,
+				feeRate: 1,
 			});
 
 		const txPromise = transaction.send();
@@ -547,7 +547,7 @@ describe('OwnershipGuard', () =>
 
 		provider.addUtxo(registryContract.address, invalidAuctionNFTUTXO);
 
-		transaction = new TransactionBuilder({ provider })
+		transaction = new TransactionBuilder({ provider, allowImplicitFungibleTokenBurn: true })
 			.addInput(threadNFTUTXO, registryContract.unlock.call())
 			.addInput(ownershipGuardUTXO, ownershipGuardContract.unlock.call())
 			.addInput(externalAuthNFTUTXO, nameContract.unlock.useAuth(2n))
@@ -580,9 +580,9 @@ describe('OwnershipGuard', () =>
 					},
 				},
 			})
-			.addOutput({
+			.addBchChangeOutputIfNeeded({
 				to: aliceAddress,
-				amount: invalidAuctionNFTUTXO.satoshis,
+				feeRate: 1,
 			});
 
 		const txPromise = transaction.send();
@@ -608,7 +608,7 @@ describe('OwnershipGuard', () =>
 
 		provider.addUtxo(registryContract.address, invalidCapabilityAuctionNFTUTXO);
 
-		transaction = new TransactionBuilder({ provider })
+		transaction = new TransactionBuilder({ provider, allowImplicitFungibleTokenBurn: true })
 			.addInput(threadNFTUTXO, registryContract.unlock.call())
 			.addInput(ownershipGuardUTXO, ownershipGuardContract.unlock.call())
 			.addInput(externalAuthNFTUTXO, nameContract.unlock.useAuth(2n))
@@ -641,9 +641,9 @@ describe('OwnershipGuard', () =>
 					},
 				},
 			})
-			.addOutput({
+			.addBchChangeOutputIfNeeded({
 				to: aliceAddress,
-				amount: invalidCapabilityAuctionNFTUTXO.satoshis,
+				feeRate: 1,
 			});
 
 		const txPromise = transaction.send();
@@ -654,7 +654,7 @@ describe('OwnershipGuard', () =>
 
 	it('should fail when external auth NFT commitment does not match output', async () =>
 	{
-		transaction = new TransactionBuilder({ provider })
+		transaction = new TransactionBuilder({ provider, allowImplicitFungibleTokenBurn: true })
 			.addInput(threadNFTUTXO, registryContract.unlock.call())
 			.addInput(ownershipGuardUTXO, ownershipGuardContract.unlock.call())
 			.addInput(externalAuthNFTUTXO, nameContract.unlock.useAuth(2n))
@@ -688,9 +688,9 @@ describe('OwnershipGuard', () =>
 					},
 				},
 			})
-			.addOutput({
+			.addBchChangeOutputIfNeeded({
 				to: aliceAddress,
-				amount: auctionNFTUTXO.satoshis,
+				feeRate: 1,
 			});
 
 		const txPromise = transaction.send();
@@ -717,7 +717,7 @@ describe('OwnershipGuard', () =>
 
 		provider.addUtxo(nameContract.address, nonEmptyCommitmentExternalAuthNFTUTXO);
 
-		transaction = new TransactionBuilder({ provider })
+		transaction = new TransactionBuilder({ provider, allowImplicitFungibleTokenBurn: true })
 			.addInput(threadNFTUTXO, registryContract.unlock.call())
 			.addInput(ownershipGuardUTXO, ownershipGuardContract.unlock.call())
 			.addInput(nonEmptyCommitmentExternalAuthNFTUTXO, nameContract.unlock.useAuth(2n))
@@ -750,9 +750,9 @@ describe('OwnershipGuard', () =>
 					},
 				},
 			})
-			.addOutput({
+			.addBchChangeOutputIfNeeded({
 				to: aliceAddress,
-				amount: auctionNFTUTXO.satoshis,
+				feeRate: 1,
 			});
 
 		const txPromise = transaction.send();
@@ -778,7 +778,7 @@ describe('OwnershipGuard', () =>
 
 		provider.addUtxo(testContract.address, differentLockingBytecodeExternalAuthNFTUTXO);
 
-		transaction = new TransactionBuilder({ provider })
+		transaction = new TransactionBuilder({ provider, allowImplicitFungibleTokenBurn: true })
 			.addInput(threadNFTUTXO, registryContract.unlock.call())
 			.addInput(ownershipGuardUTXO, ownershipGuardContract.unlock.call())
 			.addInput(differentLockingBytecodeExternalAuthNFTUTXO, testContract.unlock.call())
@@ -811,9 +811,9 @@ describe('OwnershipGuard', () =>
 					},
 				},
 			})
-			.addOutput({
+			.addBchChangeOutputIfNeeded({
 				to: aliceAddress,
-				amount: auctionNFTUTXO.satoshis,
+				feeRate: 1,
 			});
 
 		const txPromise = transaction.send();
@@ -824,7 +824,7 @@ describe('OwnershipGuard', () =>
 
 	it('should fail when token amount accumulation does not match', async () =>
 	{
-		transaction = new TransactionBuilder({ provider })
+		transaction = new TransactionBuilder({ provider, allowImplicitFungibleTokenBurn: true })
 			.addInput(threadNFTUTXO, registryContract.unlock.call())
 			.addInput(ownershipGuardUTXO, ownershipGuardContract.unlock.call())
 			.addInput(externalAuthNFTUTXO, nameContract.unlock.useAuth(2n))
@@ -857,9 +857,9 @@ describe('OwnershipGuard', () =>
 					},
 				},
 			})
-			.addOutput({
+			.addBchChangeOutputIfNeeded({
 				to: aliceAddress,
-				amount: auctionNFTUTXO.satoshis,
+				feeRate: 1,
 			});
 
 		const txPromise = transaction.send();
@@ -870,7 +870,7 @@ describe('OwnershipGuard', () =>
 
 	it('should fail when reward output has token category', async () =>
 	{
-		transaction = new TransactionBuilder({ provider })
+		transaction = new TransactionBuilder({ provider, allowImplicitFungibleTokenBurn: true })
 			.addInput(threadNFTUTXO, registryContract.unlock.call())
 			.addInput(ownershipGuardUTXO, ownershipGuardContract.unlock.call())
 			.addInput(externalAuthNFTUTXO, nameContract.unlock.useAuth(2n))
@@ -905,7 +905,7 @@ describe('OwnershipGuard', () =>
 			})
 			.addOutput({
 				to: aliceTokenAddress,
-				amount: auctionNFTUTXO.satoshis,
+				amount: auctionNFTUTXO.satoshis - 2000n,
 				token: {
 					category: nameTokenCategory,
 					amount: BigInt(1),
@@ -924,7 +924,7 @@ describe('OwnershipGuard', () =>
 
 	it('should successfully penalize invalid registration when all conditions are met', async () =>
 	{
-		transaction = new TransactionBuilder({ provider })
+		transaction = new TransactionBuilder({ provider, allowImplicitFungibleTokenBurn: true })
 			.addInput(threadNFTUTXO, registryContract.unlock.call())
 			.addInput(ownershipGuardUTXO, ownershipGuardContract.unlock.call())
 			.addInput(externalAuthNFTUTXO, nameContract.unlock.useAuth(2n))
@@ -957,9 +957,9 @@ describe('OwnershipGuard', () =>
 					},
 				},
 			})
-			.addOutput({
+			.addBchChangeOutputIfNeeded({
 				to: aliceAddress,
-				amount: auctionNFTUTXO.satoshis,
+				feeRate: 1,
 			});
 
 		const txPromise = transaction.send();
@@ -986,7 +986,7 @@ describe('OwnershipGuard', () =>
 
 		provider.addUtxo(registryContract.address, wrongThreadNFTUTXO);
 
-		transaction = new TransactionBuilder({ provider })
+		transaction = new TransactionBuilder({ provider, allowImplicitFungibleTokenBurn: true })
 			.addInput(wrongThreadNFTUTXO, registryContract.unlock.call())
 			.addInput(ownershipGuardUTXO, ownershipGuardContract.unlock.call())
 			.addInput(externalAuthNFTUTXO, nameContract.unlock.useAuth(2n))
@@ -1019,9 +1019,9 @@ describe('OwnershipGuard', () =>
 					},
 				},
 			})
-			.addOutput({
+			.addBchChangeOutputIfNeeded({
 				to: aliceAddress,
-				amount: auctionNFTUTXO.satoshis,
+				feeRate: 1,
 			});
 
 		const txPromise = transaction.send();
@@ -1047,7 +1047,7 @@ describe('OwnershipGuard', () =>
 
 		provider.addUtxo(registryContract.address, differentNameAuctionNFTUTXO);
 
-		transaction = new TransactionBuilder({ provider })
+		transaction = new TransactionBuilder({ provider, allowImplicitFungibleTokenBurn: true })
 			.addInput(threadNFTUTXO, registryContract.unlock.call())
 			.addInput(ownershipGuardUTXO, ownershipGuardContract.unlock.call())
 			.addInput(externalAuthNFTUTXO, nameContract.unlock.useAuth(2n))
@@ -1080,9 +1080,9 @@ describe('OwnershipGuard', () =>
 					},
 				},
 			})
-			.addOutput({
+			.addBchChangeOutputIfNeeded({
 				to: aliceAddress,
-				amount: differentNameAuctionNFTUTXO.satoshis,
+				feeRate: 1,
 			});
 
 		const txPromise = transaction.send();
@@ -1093,7 +1093,7 @@ describe('OwnershipGuard', () =>
 
 	it('should fail when output 0 locking bytecode does not match registry', async () =>
 	{
-		transaction = new TransactionBuilder({ provider })
+		transaction = new TransactionBuilder({ provider, allowImplicitFungibleTokenBurn: true })
 			.addInput(threadNFTUTXO, registryContract.unlock.call())
 			.addInput(ownershipGuardUTXO, ownershipGuardContract.unlock.call())
 			.addInput(externalAuthNFTUTXO, nameContract.unlock.useAuth(2n))
@@ -1126,9 +1126,9 @@ describe('OwnershipGuard', () =>
 					},
 				},
 			})
-			.addOutput({
+			.addBchChangeOutputIfNeeded({
 				to: aliceAddress,
-				amount: auctionNFTUTXO.satoshis,
+				feeRate: 1,
 			});
 
 		const txPromise = transaction.send();
@@ -1138,7 +1138,7 @@ describe('OwnershipGuard', () =>
 
 	it('should fail when output 0 token category does not match registry', async () =>
 	{
-		transaction = new TransactionBuilder({ provider })
+		transaction = new TransactionBuilder({ provider, allowImplicitFungibleTokenBurn: true })
 			.addInput(threadNFTUTXO, registryContract.unlock.call())
 			.addInput(ownershipGuardUTXO, ownershipGuardContract.unlock.call())
 			.addInput(externalAuthNFTUTXO, nameContract.unlock.useAuth(2n))
@@ -1171,9 +1171,9 @@ describe('OwnershipGuard', () =>
 					},
 				},
 			})
-			.addOutput({
+			.addBchChangeOutputIfNeeded({
 				to: aliceAddress,
-				amount: auctionNFTUTXO.satoshis,
+				feeRate: 1,
 			});
 
 		const txPromise = transaction.send();
@@ -1183,7 +1183,7 @@ describe('OwnershipGuard', () =>
 
 	it('should fail when output 0 token capability does not match input 0', async () =>
 	{
-		transaction = new TransactionBuilder({ provider })
+		transaction = new TransactionBuilder({ provider, allowImplicitFungibleTokenBurn: true })
 			.addInput(threadNFTUTXO, registryContract.unlock.call())
 			.addInput(ownershipGuardUTXO, ownershipGuardContract.unlock.call())
 			.addInput(externalAuthNFTUTXO, nameContract.unlock.useAuth(2n))
@@ -1216,9 +1216,9 @@ describe('OwnershipGuard', () =>
 					},
 				},
 			})
-			.addOutput({
+			.addBchChangeOutputIfNeeded({
 				to: aliceAddress,
-				amount: auctionNFTUTXO.satoshis,
+				feeRate: 1,
 			});
 
 		const txPromise = transaction.send();
@@ -1228,7 +1228,7 @@ describe('OwnershipGuard', () =>
 
 	it('should fail when output 0 token commitment does not match input 0', async () =>
 	{
-		transaction = new TransactionBuilder({ provider })
+		transaction = new TransactionBuilder({ provider, allowImplicitFungibleTokenBurn: true })
 			.addInput(threadNFTUTXO, registryContract.unlock.call())
 			.addInput(ownershipGuardUTXO, ownershipGuardContract.unlock.call())
 			.addInput(externalAuthNFTUTXO, nameContract.unlock.useAuth(2n))
@@ -1262,9 +1262,9 @@ describe('OwnershipGuard', () =>
 					},
 				},
 			})
-			.addOutput({
+			.addBchChangeOutputIfNeeded({
 				to: aliceAddress,
-				amount: auctionNFTUTXO.satoshis,
+				feeRate: 1,
 			});
 
 		const txPromise = transaction.send();

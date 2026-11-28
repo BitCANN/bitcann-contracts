@@ -1,5 +1,5 @@
 import { lockingBytecodeToCashAddress, hexToBin, binToHex, bigIntToVmNumber, padMinimallyEncodedVmNumber } from '@bitauth/libauth';
-import { type Output, type AddressType, type NetworkProvider, Contract, Network, Transaction } from 'cashscript';
+import { type Output, type AddressType, type NetworkProvider, type TransactionDetails, Contract, Network } from 'cashscript';
 import { BitCANNArtifacts } from '../lib/index.js';
 import { minAuctionPrice, minFactoryFee } from './common.js';
 
@@ -76,7 +76,7 @@ export const getNetworkPrefix = (network: string): 'bitcoincash' | 'bchtest' | '
 	}
 };
 
-export const getTxOutputs = (tx: Transaction, network: Network = Network.MOCKNET): Output[] =>
+export const getTxOutputs = (tx: TransactionDetails, network: Network = Network.MOCKNET): Output[] =>
 {
 	return tx.outputs.map((o) =>
 	{

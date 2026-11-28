@@ -7,7 +7,7 @@ import artifacts from '../artifacts.js';
 
 describe('Factory', () =>
 {
-	const provider = new MockNetworkProvider();
+	const provider = new MockNetworkProvider({ updateUtxoSet: false });
 	const registryContract = new Contract(BitCANNArtifacts.Registry, [ reversedNameTokenCategory ], { provider });
 	const testContract = new Contract(artifacts, [], { provider });
 
@@ -98,7 +98,7 @@ describe('Factory', () =>
 	it('should fail with invalid number of inputs', async () =>
 	{
 		// Construct the transaction using the TransactionBuilder with 5 inputs instead of 4
-		transaction = new TransactionBuilder({ provider })
+		transaction = new TransactionBuilder({ provider, allowImplicitFungibleTokenBurn: true })
 			.addInput(threadNFTUTXO, registryContract.unlock.call())
 			.addInput(factoryUTXO, factoryContract.unlock.call())
 			.addInput(nameMintingNFTUTXO, registryContract.unlock.call())
@@ -178,7 +178,7 @@ describe('Factory', () =>
 	it('should fail with invalid number of outputs', async () =>
 	{
 		// Construct the transaction using the TransactionBuilder with 8 outputs instead of 7 max
-		transaction = new TransactionBuilder({ provider })
+		transaction = new TransactionBuilder({ provider, allowImplicitFungibleTokenBurn: true })
 			.addInput(threadNFTUTXO, registryContract.unlock.call())
 			.addInput(factoryUTXO, factoryContract.unlock.call())
 			.addInput(nameMintingNFTUTXO, registryContract.unlock.call())
@@ -265,7 +265,7 @@ describe('Factory', () =>
 	it('should fail when contract is not used at input index 1', async () =>
 	{
 		// Construct the transaction using the TransactionBuilder with contract at input 0 instead of 1
-		transaction = new TransactionBuilder({ provider })
+		transaction = new TransactionBuilder({ provider, allowImplicitFungibleTokenBurn: true })
 			.addInput(factoryUTXO, factoryContract.unlock.call())
 			.addInput(threadNFTUTXO, registryContract.unlock.call())
 			.addInput(nameMintingNFTUTXO, registryContract.unlock.call())
@@ -343,7 +343,7 @@ describe('Factory', () =>
 
 	it('should fail when factory output has token category', async () =>
 	{
-		transaction = new TransactionBuilder({ provider })
+		transaction = new TransactionBuilder({ provider, allowImplicitFungibleTokenBurn: true })
 			.addInput(threadNFTUTXO, registryContract.unlock.call())
 			.addInput(factoryUTXO, factoryContract.unlock.call())
 			.addInput(nameMintingNFTUTXO, registryContract.unlock.call())
@@ -429,7 +429,7 @@ describe('Factory', () =>
 
 	it('should fail when factory output value does not match input', async () =>
 	{
-		transaction = new TransactionBuilder({ provider })
+		transaction = new TransactionBuilder({ provider, allowImplicitFungibleTokenBurn: true })
 			.addInput(threadNFTUTXO, registryContract.unlock.call())
 			.addInput(factoryUTXO, factoryContract.unlock.call())
 			.addInput(nameMintingNFTUTXO, registryContract.unlock.call())
@@ -522,7 +522,7 @@ describe('Factory', () =>
 
 		provider.addUtxo(testContract.address, differentNameMintingNFTUTXO);
 
-		transaction = new TransactionBuilder({ provider })
+		transaction = new TransactionBuilder({ provider, allowImplicitFungibleTokenBurn: true })
 			.addInput(threadNFTUTXO, registryContract.unlock.call())
 			.addInput(factoryUTXO, factoryContract.unlock.call())
 			.addInput(differentNameMintingNFTUTXO, testContract.unlock.call())
@@ -615,7 +615,7 @@ describe('Factory', () =>
 
 		provider.addUtxo(testContract.address, differentAuctionNFTUTXO);
 
-		transaction = new TransactionBuilder({ provider })
+		transaction = new TransactionBuilder({ provider, allowImplicitFungibleTokenBurn: true })
 			.addInput(threadNFTUTXO, registryContract.unlock.call())
 			.addInput(factoryUTXO, factoryContract.unlock.call())
 			.addInput(nameMintingNFTUTXO, registryContract.unlock.call())
@@ -693,7 +693,7 @@ describe('Factory', () =>
 
 	it('should fail when name minting NFT output locking bytecode does not match registry', async () =>
 	{
-		transaction = new TransactionBuilder({ provider })
+		transaction = new TransactionBuilder({ provider, allowImplicitFungibleTokenBurn: true })
 			.addInput(threadNFTUTXO, registryContract.unlock.call())
 			.addInput(factoryUTXO, factoryContract.unlock.call())
 			.addInput(nameMintingNFTUTXO, registryContract.unlock.call())
@@ -771,7 +771,7 @@ describe('Factory', () =>
 
 	it('should fail when external auth NFT token category does not match registry', async () =>
 	{
-		transaction = new TransactionBuilder({ provider })
+		transaction = new TransactionBuilder({ provider, allowImplicitFungibleTokenBurn: true })
 			.addInput(threadNFTUTXO, registryContract.unlock.call())
 			.addInput(factoryUTXO, factoryContract.unlock.call())
 			.addInput(nameMintingNFTUTXO, registryContract.unlock.call())
@@ -849,7 +849,7 @@ describe('Factory', () =>
 
 	it('should fail when internal auth NFT token category does not match registry', async () =>
 	{
-		transaction = new TransactionBuilder({ provider })
+		transaction = new TransactionBuilder({ provider, allowImplicitFungibleTokenBurn: true })
 			.addInput(threadNFTUTXO, registryContract.unlock.call())
 			.addInput(factoryUTXO, factoryContract.unlock.call())
 			.addInput(nameMintingNFTUTXO, registryContract.unlock.call())
@@ -927,7 +927,7 @@ describe('Factory', () =>
 
 	it('should fail when name ownership NFT token category does not match registry', async () =>
 	{
-		transaction = new TransactionBuilder({ provider })
+		transaction = new TransactionBuilder({ provider, allowImplicitFungibleTokenBurn: true })
 			.addInput(threadNFTUTXO, registryContract.unlock.call())
 			.addInput(factoryUTXO, factoryContract.unlock.call())
 			.addInput(nameMintingNFTUTXO, registryContract.unlock.call())
@@ -1020,7 +1020,7 @@ describe('Factory', () =>
 
 		provider.addUtxo(registryContract.address, invalidNameMintingNFTUTXO);
 
-		transaction = new TransactionBuilder({ provider })
+		transaction = new TransactionBuilder({ provider, allowImplicitFungibleTokenBurn: true })
 			.addInput(threadNFTUTXO, registryContract.unlock.call())
 			.addInput(factoryUTXO, factoryContract.unlock.call())
 			.addInput(invalidNameMintingNFTUTXO, registryContract.unlock.call())
@@ -1114,7 +1114,7 @@ describe('Factory', () =>
 
 		provider.addUtxo(registryContract.address, invalidCapabilityNameMintingNFTUTXO);
 
-		transaction = new TransactionBuilder({ provider })
+		transaction = new TransactionBuilder({ provider, allowImplicitFungibleTokenBurn: true })
 			.addInput(threadNFTUTXO, registryContract.unlock.call())
 			.addInput(factoryUTXO, factoryContract.unlock.call())
 			.addInput(invalidCapabilityNameMintingNFTUTXO, registryContract.unlock.call())
@@ -1192,7 +1192,7 @@ describe('Factory', () =>
 
 	it('should fail when name minting NFT output token category does not match input', async () =>
 	{
-		transaction = new TransactionBuilder({ provider })
+		transaction = new TransactionBuilder({ provider, allowImplicitFungibleTokenBurn: true })
 			.addInput(threadNFTUTXO, registryContract.unlock.call())
 			.addInput(factoryUTXO, factoryContract.unlock.call())
 			.addInput(nameMintingNFTUTXO, registryContract.unlock.call())
@@ -1285,7 +1285,7 @@ describe('Factory', () =>
 
 		provider.addUtxo(registryContract.address, invalidAuctionNFTUTXO);
 
-		transaction = new TransactionBuilder({ provider })
+		transaction = new TransactionBuilder({ provider, allowImplicitFungibleTokenBurn: true })
 			.addInput(threadNFTUTXO, registryContract.unlock.call())
 			.addInput(factoryUTXO, factoryContract.unlock.call())
 			.addInput(nameMintingNFTUTXO, registryContract.unlock.call())
@@ -1379,7 +1379,7 @@ describe('Factory', () =>
 
 		provider.addUtxo(registryContract.address, invalidCapabilityAuctionNFTUTXO);
 
-		transaction = new TransactionBuilder({ provider })
+		transaction = new TransactionBuilder({ provider, allowImplicitFungibleTokenBurn: true })
 			.addInput(threadNFTUTXO, registryContract.unlock.call())
 			.addInput(factoryUTXO, factoryContract.unlock.call())
 			.addInput(nameMintingNFTUTXO, registryContract.unlock.call())
@@ -1457,7 +1457,7 @@ describe('Factory', () =>
 
 	it('should fail when name minting NFT output commitment does not match input', async () =>
 	{
-		transaction = new TransactionBuilder({ provider })
+		transaction = new TransactionBuilder({ provider, allowImplicitFungibleTokenBurn: true })
 			.addInput(threadNFTUTXO, registryContract.unlock.call())
 			.addInput(factoryUTXO, factoryContract.unlock.call())
 			.addInput(nameMintingNFTUTXO, registryContract.unlock.call())
@@ -1535,7 +1535,7 @@ describe('Factory', () =>
 
 	it('should fail when name minting NFT output has non-empty commitment', async () =>
 	{
-		transaction = new TransactionBuilder({ provider })
+		transaction = new TransactionBuilder({ provider, allowImplicitFungibleTokenBurn: true })
 			.addInput(threadNFTUTXO, registryContract.unlock.call())
 			.addInput(factoryUTXO, factoryContract.unlock.call())
 			.addInput(nameMintingNFTUTXO, registryContract.unlock.call())
@@ -1613,7 +1613,7 @@ describe('Factory', () =>
 
 	it('should fail when name minting NFT output token amount does not match input', async () =>
 	{
-		transaction = new TransactionBuilder({ provider })
+		transaction = new TransactionBuilder({ provider, allowImplicitFungibleTokenBurn: true })
 			.addInput(threadNFTUTXO, registryContract.unlock.call())
 			.addInput(factoryUTXO, factoryContract.unlock.call())
 			.addInput(nameMintingNFTUTXO, registryContract.unlock.call())
@@ -1694,7 +1694,7 @@ describe('Factory', () =>
 	{
 		const expectedCreatorIncentive = getCreatorIncentive(auctionNFTUTXO.satoshis, BigInt(registrationId));
 
-		transaction = new TransactionBuilder({ provider })
+		transaction = new TransactionBuilder({ provider, allowImplicitFungibleTokenBurn: true })
 			.addInput(threadNFTUTXO, registryContract.unlock.call())
 			.addInput(factoryUTXO, factoryContract.unlock.call())
 			.addInput(nameMintingNFTUTXO, registryContract.unlock.call())
@@ -1779,7 +1779,7 @@ describe('Factory', () =>
 	{
 		const expectedCreatorIncentive = getCreatorIncentive(auctionNFTUTXO.satoshis, BigInt(registrationId));
 
-		transaction = new TransactionBuilder({ provider })
+		transaction = new TransactionBuilder({ provider, allowImplicitFungibleTokenBurn: true })
 			.addInput(threadNFTUTXO, registryContract.unlock.call())
 			.addInput(factoryUTXO, factoryContract.unlock.call())
 			.addInput(nameMintingNFTUTXO, registryContract.unlock.call())
@@ -1864,7 +1864,7 @@ describe('Factory', () =>
 	{
 		const expectedCreatorIncentive = getCreatorIncentive(auctionNFTUTXO.satoshis, BigInt(registrationId));
 
-		transaction = new TransactionBuilder({ provider })
+		transaction = new TransactionBuilder({ provider, allowImplicitFungibleTokenBurn: true })
 			.addInput(threadNFTUTXO, registryContract.unlock.call())
 			.addInput(factoryUTXO, factoryContract.unlock.call())
 			.addInput(nameMintingNFTUTXO, registryContract.unlock.call())
@@ -1949,7 +1949,7 @@ describe('Factory', () =>
 	{
 		const expectedCreatorIncentive = getCreatorIncentive(auctionNFTUTXO.satoshis, BigInt(registrationId));
 
-		transaction = new TransactionBuilder({ provider })
+		transaction = new TransactionBuilder({ provider, allowImplicitFungibleTokenBurn: true })
 			.addInput(threadNFTUTXO, registryContract.unlock.call())
 			.addInput(factoryUTXO, factoryContract.unlock.call())
 			.addInput(nameMintingNFTUTXO, registryContract.unlock.call())
@@ -2033,7 +2033,7 @@ describe('Factory', () =>
 	{
 		const expectedCreatorIncentive = getCreatorIncentive(auctionNFTUTXO.satoshis, BigInt(registrationId));
 
-		transaction = new TransactionBuilder({ provider })
+		transaction = new TransactionBuilder({ provider, allowImplicitFungibleTokenBurn: true })
 			.addInput(threadNFTUTXO, registryContract.unlock.call())
 			.addInput(factoryUTXO, factoryContract.unlock.call())
 			.addInput(nameMintingNFTUTXO, registryContract.unlock.call())
@@ -2117,7 +2117,7 @@ describe('Factory', () =>
 	{
 		const expectedCreatorIncentive = getCreatorIncentive(auctionNFTUTXO.satoshis, BigInt(registrationId));
 
-		transaction = new TransactionBuilder({ provider })
+		transaction = new TransactionBuilder({ provider, allowImplicitFungibleTokenBurn: true })
 			.addInput(threadNFTUTXO, registryContract.unlock.call())
 			.addInput(factoryUTXO, factoryContract.unlock.call())
 			.addInput(nameMintingNFTUTXO, registryContract.unlock.call())
@@ -2201,7 +2201,7 @@ describe('Factory', () =>
 	{
 		const expectedCreatorIncentive = getCreatorIncentive(auctionNFTUTXO.satoshis, BigInt(registrationId));
 
-		transaction = new TransactionBuilder({ provider })
+		transaction = new TransactionBuilder({ provider, allowImplicitFungibleTokenBurn: true })
 			.addInput(threadNFTUTXO, registryContract.unlock.call())
 			.addInput(factoryUTXO, factoryContract.unlock.call())
 			.addInput(nameMintingNFTUTXO, registryContract.unlock.call())
@@ -2285,7 +2285,7 @@ describe('Factory', () =>
 	{
 		const expectedCreatorIncentive = getCreatorIncentive(auctionNFTUTXO.satoshis, BigInt(registrationId));
 
-		transaction = new TransactionBuilder({ provider })
+		transaction = new TransactionBuilder({ provider, allowImplicitFungibleTokenBurn: true })
 			.addInput(threadNFTUTXO, registryContract.unlock.call())
 			.addInput(factoryUTXO, factoryContract.unlock.call())
 			.addInput(nameMintingNFTUTXO, registryContract.unlock.call())
@@ -2369,7 +2369,7 @@ describe('Factory', () =>
 	{
 		const expectedCreatorIncentive = getCreatorIncentive(auctionNFTUTXO.satoshis, BigInt(registrationId));
 
-		transaction = new TransactionBuilder({ provider })
+		transaction = new TransactionBuilder({ provider, allowImplicitFungibleTokenBurn: true })
 			.addInput(threadNFTUTXO, registryContract.unlock.call())
 			.addInput(factoryUTXO, factoryContract.unlock.call())
 			.addInput(nameMintingNFTUTXO, registryContract.unlock.call())
@@ -2453,7 +2453,7 @@ describe('Factory', () =>
 	{
 		const expectedCreatorIncentive = getCreatorIncentive(auctionNFTUTXO.satoshis, BigInt(registrationId));
 
-		transaction = new TransactionBuilder({ provider })
+		transaction = new TransactionBuilder({ provider, allowImplicitFungibleTokenBurn: true })
 			.addInput(threadNFTUTXO, registryContract.unlock.call())
 			.addInput(factoryUTXO, factoryContract.unlock.call())
 			.addInput(nameMintingNFTUTXO, registryContract.unlock.call())
@@ -2537,7 +2537,7 @@ describe('Factory', () =>
 	{
 		const expectedCreatorIncentive = getCreatorIncentive(auctionNFTUTXO.satoshis, BigInt(registrationId));
 
-		transaction = new TransactionBuilder({ provider })
+		transaction = new TransactionBuilder({ provider, allowImplicitFungibleTokenBurn: true })
 			.addInput(threadNFTUTXO, registryContract.unlock.call())
 			.addInput(factoryUTXO, factoryContract.unlock.call())
 			.addInput(nameMintingNFTUTXO, registryContract.unlock.call())
@@ -2622,7 +2622,7 @@ describe('Factory', () =>
 
 		const expectedCreatorIncentive = getCreatorIncentive(auctionNFTUTXO.satoshis, BigInt(registrationId));
 
-		transaction = new TransactionBuilder({ provider })
+		transaction = new TransactionBuilder({ provider, allowImplicitFungibleTokenBurn: true })
 			.addInput(threadNFTUTXO, registryContract.unlock.call())
 			.addInput(factoryUTXO, factoryContract.unlock.call())
 			.addInput(nameMintingNFTUTXO, registryContract.unlock.call())
@@ -2720,7 +2720,7 @@ describe('Factory', () =>
 		provider.addUtxo(registryContract.address, highValueAuctionNFTUTXO);
 		const expectedCreatorIncentive = getCreatorIncentive(highValueAuctionNFTUTXO.satoshis, BigInt(registrationId));
 
-		transaction = new TransactionBuilder({ provider })
+		transaction = new TransactionBuilder({ provider, allowImplicitFungibleTokenBurn: true })
 			.addInput(threadNFTUTXO, registryContract.unlock.call())
 			.addInput(factoryUTXO, factoryContract.unlock.call())
 			.addInput(nameMintingNFTUTXO, registryContract.unlock.call())
@@ -2826,7 +2826,7 @@ describe('Factory', () =>
 		provider.addUtxo(registryContract.address, highValueAuctionNFTUTXO);
 		const expectedCreatorIncentive = getCreatorIncentive(highValueAuctionNFTUTXO.satoshis, BigInt(registrationId));
 
-		transaction = new TransactionBuilder({ provider })
+		transaction = new TransactionBuilder({ provider, allowImplicitFungibleTokenBurn: true })
 			.addInput(threadNFTUTXO, registryContract.unlock.call())
 			.addInput(factoryUTXO, factoryContract.unlock.call())
 			.addInput(nameMintingNFTUTXO, registryContract.unlock.call())
@@ -2923,7 +2923,7 @@ describe('Factory', () =>
 		provider.addUtxo(registryContract.address, highValueAuctionNFTUTXO);
 		const expectedCreatorIncentive = getCreatorIncentive(highValueAuctionNFTUTXO.satoshis, BigInt(registrationId));
 
-		transaction = new TransactionBuilder({ provider })
+		transaction = new TransactionBuilder({ provider, allowImplicitFungibleTokenBurn: true })
 			.addInput(threadNFTUTXO, registryContract.unlock.call())
 			.addInput(factoryUTXO, factoryContract.unlock.call())
 			.addInput(nameMintingNFTUTXO, registryContract.unlock.call())
@@ -3007,7 +3007,7 @@ describe('Factory', () =>
 	{
 		const expectedCreatorIncentive = getCreatorIncentive(auctionNFTUTXO.satoshis, BigInt(registrationId));
 
-		transaction = new TransactionBuilder({ provider })
+		transaction = new TransactionBuilder({ provider, allowImplicitFungibleTokenBurn: true })
 			.addInput(threadNFTUTXO, registryContract.unlock.call())
 			.addInput(factoryUTXO, factoryContract.unlock.call())
 			.addInput(nameMintingNFTUTXO, registryContract.unlock.call())
@@ -3107,7 +3107,7 @@ describe('Factory', () =>
 		provider.addUtxo(registryContract.address, highValueAuctionNFTUTXO);
 		const expectedCreatorIncentive = getCreatorIncentive(auctionPrice, rID);
 
-		transaction = new TransactionBuilder({ provider })
+		transaction = new TransactionBuilder({ provider, allowImplicitFungibleTokenBurn: true })
 			.addInput(threadNFTUTXO, registryContract.unlock.call())
 			.addInput(factoryUTXO, factoryContract.unlock.call())
 			.addInput(nameMintingNFTUTXO, registryContract.unlock.call())

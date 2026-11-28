@@ -55,7 +55,6 @@ BitCANN - **Bitcoin Cash for Assigned Names and Numbers** – is a decentralized
       - [Bid](#bid)
       - [Factory](#factory)
    - [Guard Contracts](#guard-contracts)
-      - [NameEnforcer](#nameenforcer)
       - [OwnershipGuard](#ownershipguard)
       - [ConflictResolver](#conflictresolver)
    - [Name](#name)
@@ -93,7 +92,7 @@ The architecture is built around a series of smart contracts, categorized into t
 
 - **Operational Contracts**: [Auction.cash](#auction), [Bid.cash](#bid), [Factory.cash](#factory)
 
-- **Guard Contracts**: [NameEnforcer.cash](#nameenforcer), [OwnershipGuard.cash](#ownershipguard), [ConflictResolver.cash](#conflictresolver)
+- **Guard Contracts**: [OwnershipGuard.cash](#ownershipguard), [ConflictResolver.cash](#conflictresolver)
 
 - **Name Contract**: [Name.cash](#name)
 
@@ -122,6 +121,10 @@ Transaction Structure:
 
 The Auction contract lets anyone start a new auction.
 Each auction requires a minimum starting bid of at least set to `0.01 BCH` and reduces by `0.0003%` with each new name auctioned as part of the [Dual Decay Mechanism](#dual-decay-mechanism) and a minimum wait time for auction to complete of `~3 hrs` (check [Factory](#factory) contract) and the timer resets with a new bid.
+
+Names are validated on-chain when an auction starts:
+- Length must be between 1 and 41 characters
+- Allowed characters: letters (`a-z`, `A-Z`), digits (`0-9`), and hyphens (`-`)
 
 Transaction Structure:
 
@@ -177,29 +180,6 @@ Transaction Structure:
 These contracts serve the purpose of incentivizing the enforcement of the rules. For example, if someone were to start an auction for a name that is already owned then the [OwnershipGuard](#ownershipguard) contract will allow anyone to provide proof of ownership of the name using [External Auth NameNFT](#namenfts) and penalize the illegal auction by burning the auctionNFT and giving the funds to the proof provider.
 
 Similarly, other contracts also provide a way to penalize anyone who attempts to break the rules of the system.
-
-#### NameEnforcer
-
-The NameEnforcer contract allows anyone to prove that the running auction has an invalid name. By providing proof (index of the invalid character) they burn the auctionNFT, taking away the entire amount as a reward.
-
-Rules: 
-- The name must consist of only these characters
-   - Letters (a-z or A-Z)
-   - Numbers (0-9)
-   - Hyphens (-)
-
-Transaction Structure:
-
-Parameters:
-- `characterNumber`: The index of the character in the name that is invalid (starting from 1)
-
-| # | Inputs | Outputs |
-|---|--------|---------|
-| 0 | [AuthorizedThreadNFT](#authorizedthreadnfts) NFT with authorized contract's locking bytecode as commitment from [Registry Contract](#registry) | [AuthorizedThreadNFT](#authorizedthreadnfts) back to [Registry Contract](#registry) + tokenAmount from auctionNFT input|
-| 1 | Any UTXO from self | Back to self |
-| 2 | [AuctionNFT](#auctionnft) | Reward output |
-
-> **Important**: Applications must verify that name follows the rules before starting an auction. Failing to do so will result in the user losing their bid amount.
 
 #### OwnershipGuard
 
@@ -348,7 +328,6 @@ x = number of threads [The exact value can be anything. It must be decided at th
 - Auction: ~x threads
 - Bid: ~x threads
 - Factory: ~x threads
-- NameEnforcer: ~x threads
 - OwnershipGuard: ~x threads
 - ConflictResolver: ~x threads
 - Accumulator: ~x threads
